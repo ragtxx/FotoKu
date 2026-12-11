@@ -1,0 +1,15 @@
+# Dihasilkan saat build
+*.xcodeproj
+Config/FotoKu-Info.plist
+build/
+DerivedData/
+Payload/
+verify/
+*.ipa
+build.log
+ipa-list.txt
+
+# macOS / Xcode
+.DS_Store
+xcuserdata/
+*.xcuserstate

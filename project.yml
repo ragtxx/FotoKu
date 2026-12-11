@@ -1,0 +1,69 @@
+# XcodeGen: membuat FotoKu.xcodeproj saat build (jangan edit .pbxproj manual).
+# Ganti nama aplikasi: lihat README.md bagian "Mengganti nama dan ikon".
+name: FotoKu
+
+options:
+  bundleIdPrefix: app.fotoku
+  developmentLanguage: id
+  createIntermediateGroups: true
+  groupSortPosition: top
+  deploymentTarget:
+    iOS: "16.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    SUPPORTS_MACCATALYST: NO
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+  configs:
+    Release:
+      DEBUG_INFORMATION_FORMAT: dwarf
+
+targets:
+  FotoKu:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: Features
+        optional: true
+      - path: Core
+        optional: true
+      - path: Resources
+    info:
+      path: Config/FotoKu-Info.plist
+      properties:
+        CFBundleDevelopmentRegion: id
+        CFBundleDisplayName: FotoKu
+        CFBundleExecutable: "$(EXECUTABLE_NAME)"
+        CFBundleIdentifier: "$(PRODUCT_BUNDLE_IDENTIFIER)"
+        CFBundleInfoDictionaryVersion: "6.0"
+        CFBundleName: "$(PRODUCT_NAME)"
+        CFBundlePackageType: "$(PRODUCT_BUNDLE_PACKAGE_TYPE)"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleLocalizations: [id, en]
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIRequiredDeviceCapabilities: [arm64]
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        ITSAppUsesNonExemptEncryption: false
+        NSPhotoLibraryUsageDescription: "FotoKu memerlukan akses ke foto Anda agar bisa membuka foto yang ingin diedit."
+        NSPhotoLibraryAddUsageDescription: "FotoKu memerlukan izin untuk menyimpan hasil editan ke album Foto Anda."
+        NSCameraUsageDescription: "FotoKu memerlukan kamera untuk memotret foto baru yang akan diedit."
+    settings:
+      base:
+        PRODUCT_NAME: FotoKu
+        PRODUCT_BUNDLE_IDENTIFIER: app.fotoku.editor
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor

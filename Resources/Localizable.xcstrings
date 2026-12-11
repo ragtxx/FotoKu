@@ -1,0 +1,46 @@
+{
+  "sourceLanguage" : "id",
+  "strings" : {
+    "Foto terpilih" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected photo"
+          }
+        }
+      }
+    },
+    "Foto tidak bisa dibuka." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The photo could not be opened."
+          }
+        }
+      }
+    },
+    "Pilih Foto" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Photo"
+          }
+        }
+      }
+    },
+    "Pilih foto untuk mulai mengedit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a photo to start editing"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

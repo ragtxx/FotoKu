@@ -1,0 +1,190 @@
+name: Build IPA
+
+# Berjalan saat push ke cabang mana pun, saat tag v*, dan saat dijalankan manual
+# (Actions > Build IPA > Run workflow). Hasilnya file FotoKu.ipa TANPA tanda tangan;
+# penandatanganan terjadi saat dipasang lewat Sideloadly/AltStore memakai Apple ID Anda.
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Opsional. Isi nomor versi (contoh: v0.1.0) untuk membuat GitHub Release. Kosongkan untuk build biasa."
+        required: false
+        default: ""
+
+concurrency:
+  group: build-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  APP_NAME: FotoKu
+  BUNDLE_ID: app.fotoku.editor
+  MIN_IOS: "16.0"
+
+jobs:
+  build-ipa:
+    name: Build IPA (tanpa tanda tangan)
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v7
+
+      - name: Info lingkungan
+        run: |
+          sw_vers
+          xcode-select -p
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          swift --version
+
+      - name: Pasang XcodeGen
+        run: |
+          brew install xcodegen
+          xcodegen --version
+
+      - name: Buat proyek Xcode (xcodegen)
+        run: xcodegen generate --spec project.yml
+
+      - name: Build Release untuk iPhone (tanpa tanda tangan)
+        run: |
+          set -o pipefail
+          if ! xcodebuild \
+              -project "${APP_NAME}.xcodeproj" \
+              -scheme "${APP_NAME}" \
+              -configuration Release \
+              -sdk iphoneos \
+              -destination 'generic/platform=iOS' \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+              CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+              build > build.log 2>&1; then
+            echo "::error::Build gagal. Baris error:"
+            grep -E "error:|fatal error:|\*\* BUILD FAILED" build.log | sort -u | head -100 || true
+            echo "---- 80 baris terakhir build.log ----"
+            tail -n 80 build.log
+            exit 1
+          fi
+          echo "Jumlah peringatan: $(grep -c 'warning:' build.log || true)"
+          tail -n 5 build.log
+
+      - name: Susun file IPA
+        run: |
+          set -euo pipefail
+          APP_PATH="build/Build/Products/Release-iphoneos/${APP_NAME}.app"
+          test -d "$APP_PATH"
+          rm -rf Payload "${APP_NAME}.ipa"
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry "${APP_NAME}.ipa" Payload
+          ls -lh "${APP_NAME}.ipa"
+
+      - name: Validasi IPA
+        run: |
+          set -euo pipefail
+          IPA="${APP_NAME}.ipa"
+          unzip -l "$IPA" > ipa-list.txt
+          head -n 25 ipa-list.txt
+          grep -q "Payload/${APP_NAME}.app/Info.plist" ipa-list.txt
+          rm -rf verify && mkdir verify
+          unzip -q "$IPA" -d verify
+          APP="verify/Payload/${APP_NAME}.app"
+          PLIST="$APP/Info.plist"
+          plutil -lint "$PLIST"
+          pb() { /usr/libexec/PlistBuddy -c "Print :$1" "$PLIST"; }
+          BID="$(pb CFBundleIdentifier)"
+          VER="$(pb CFBundleShortVersionString)"
+          BLD="$(pb CFBundleVersion)"
+          MIN="$(pb MinimumOSVersion)"
+          echo "Bundle ID        : $BID"
+          echo "Versi (build)    : $VER ($BLD)"
+          echo "MinimumOSVersion : $MIN"
+          [ "$BID" = "$BUNDLE_ID" ]
+          [ "$MIN" = "$MIN_IOS" ]
+          [ -n "$VER" ]
+          [ "$BLD" = "${{ github.run_number }}" ]
+          for key in NSPhotoLibraryUsageDescription NSPhotoLibraryAddUsageDescription NSCameraUsageDescription; do
+            pb "$key" > /dev/null
+          done
+          LIPO="$(lipo -info "$APP/${APP_NAME}")"
+          echo "$LIPO"
+          echo "$LIPO" | grep -q "arm64"
+          {
+            echo "### Hasil validasi IPA"
+            echo ""
+            echo "| Pemeriksaan | Hasil |"
+            echo "|---|---|"
+            echo "| Bundle ID | \`$BID\` |"
+            echo "| Versi (build) | $VER ($BLD) |"
+            echo "| MinimumOSVersion | $MIN |"
+            echo "| Arsitektur | \`$LIPO\` |"
+            echo "| Ukuran IPA | $(du -h "$IPA" | cut -f1) |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "IPA LOLOS VALIDASI"
+
+      - name: Unggah IPA sebagai artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: FotoKu-ipa-run${{ github.run_number }}
+          path: FotoKu.ipa
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
+      - name: Unggah log build
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-log-run${{ github.run_number }}
+          path: build.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Release versi (tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          cp "${APP_NAME}.ipa" "${APP_NAME}-${TAG}.ipa"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "${APP_NAME}-${TAG}.ipa" --clobber
+          else
+            gh release create "$TAG" "${APP_NAME}-${TAG}.ipa" \
+              --title "${APP_NAME} ${TAG}" --generate-notes --verify-tag
+          fi
+
+      - name: Release versi (manual)
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          cp "${APP_NAME}.ipa" "${APP_NAME}-${TAG}.ipa"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "${APP_NAME}-${TAG}.ipa" --clobber
+          else
+            gh release create "$TAG" "${APP_NAME}-${TAG}.ipa" \
+              --target "$GITHUB_SHA" --title "${APP_NAME} ${TAG}" --generate-notes
+          fi
+
+      - name: Perbarui Release "latest" (build terbaru dari main)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SHORT="${GITHUB_SHA::7}"
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest "${APP_NAME}.ipa" \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Build terbaru (nomor ${{ github.run_number }})" \
+            --notes "Build otomatis dari commit ${SHORT}, nomor run ${{ github.run_number }}. Ini file IPA terbaru (tanpa tanda tangan). Pasang dengan Sideloadly; lihat INSTALL.md."
