@@ -1,0 +1,76 @@
+import CoreImage
+import CoreGraphics
+import UIKit
+
+/// Mencari berkas aset proyek (mask, foto sisipan, dll.) berdasarkan nama relatif.
+typealias AssetResolver = (String) -> CIImage?
+
+/// Menjalankan daftar langkah non-destruktif pada citra dasar.
+/// Sama persis untuk pratinjau (citra dasar diperkecil) dan ekspor (resolusi penuh).
+final class RenderEngine {
+    static let shared = RenderEngine()
+
+    let context: CIContext
+
+    init() {
+        context = CIContext(options: nil)
+    }
+
+    /// Menerapkan satu langkah. Hasil selalu berextent mulai dari (0, 0).
+    func applyStep(_ step: EditStep, to input: CIImage, assets: AssetResolver?) -> CIImage {
+        let img = input.fkNormalized()
+        var out = img
+        switch step.kind {
+        case .adjust:
+            if let p = step.adjust {
+                out = AdjustPipeline.apply(p, to: img)
+            }
+        case .effect:
+            if let p = step.effect {
+                out = FilterLibrary.apply(p, to: img)
+            }
+        case .crop:
+            if let p = step.crop {
+                out = GeometryPipeline.crop(p, img)
+            }
+        case .rotate90:
+            out = GeometryPipeline.rotate90(step.quarterTurns ?? 0, img)
+        case .rotateFree:
+            if let p = step.rotateFree {
+                out = GeometryPipeline.rotateFree(p, img)
+            }
+        case .flip:
+            out = GeometryPipeline.flip(horizontal: step.flipH ?? false,
+                                        vertical: step.flipV ?? false, img)
+        case .resize:
+            if let p = step.resize {
+                out = GeometryPipeline.resize(p, img)
+            }
+        case .border:
+            if let p = step.border {
+                out = GeometryPipeline.border(p, img)
+            }
+        case .distort, .paint, .bake:
+            break
+        }
+        return out.fkNormalized()
+    }
+
+    /// Menerapkan semua langkah tersimpan, plus langkah `pending` (pratinjau sementara).
+    func render(base: CIImage, state: EditState, pending: EditStep?, assets: AssetResolver?) -> CIImage {
+        var img = base.fkNormalized()
+        for step in state.steps {
+            img = applyStep(step, to: img, assets: assets)
+        }
+        if let p = pending {
+            img = applyStep(p, to: img, assets: assets)
+        }
+        return img
+    }
+
+    func makeCGImage(_ image: CIImage) -> CGImage? {
+        let e = image.extent
+        if e.isInfinite || e.isEmpty { return nil }
+        return context.createCGImage(image, from: e)
+    }
+}

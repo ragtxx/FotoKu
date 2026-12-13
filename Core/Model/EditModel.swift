@@ -1,0 +1,330 @@
+import Foundation
+import CoreGraphics
+
+// Model data non-destruktif. Semua koordinat dan ukuran dinormalisasi (pecahan 0...1)
+// terhadap bingkai gambar pada tahap itu, sehingga pratinjau (resolusi layar) dan
+// ekspor (resolusi penuh) memakai data yang sama.
+//
+// Aturan kompatibilitas berkas proyek:
+// - Properti baru di versi berikutnya HARUS bertipe Optional agar berkas lama tetap terbaca.
+
+// MARK: - Penyesuaian warna
+
+struct AdjustParams: Codable, Equatable {
+    var brightness: Double = 0     // -1...1
+    var contrast: Double = 0       // -1...1
+    var exposure: Double = 0       // -1...1 (dipetakan ke -2...2 EV)
+    var shadows: Double = 0        // -1...1
+    var highlights: Double = 0     // -1...1
+    var saturation: Double = 0     // -1...1
+    var hue: Double = 0            // -1...1 (dipetakan ke -180...180 derajat)
+    var temperature: Double = 0    // -1...1 (positif = lebih hangat)
+    var tint: Double = 0           // -1...1 (positif = lebih magenta)
+    var sharpness: Double = 0      // 0...1
+    var blur: Double = 0           // 0...1
+    var vignette: Double = 0       // 0...1
+    var spotlight: Double = 0      // 0...1
+    var matte: Double = 0          // 0...1
+    var invert: Bool = false
+    var grayscale: Bool = false
+
+    var isIdentity: Bool {
+        return self == AdjustParams()
+    }
+}
+
+// MARK: - Efek instan
+
+struct EffectParams: Codable, Equatable {
+    var id: String
+    var strength: Double = 1.0
+    var color: RGBAColor? = nil
+    var color2: RGBAColor? = nil
+    var centerX: Double? = nil
+    var centerY: Double? = nil
+}
+
+// MARK: - Distorsi
+
+enum DistortKind: String, Codable, CaseIterable {
+    case bulge          // amount > 0 menggembung, < 0 mencubit
+    case twirl
+    case spherize
+    case circularWrap
+    case dizziness
+    case stretchH
+    case stretchV
+}
+
+struct DistortParams: Codable, Equatable {
+    var kind: DistortKind
+    var amount: Double = 0.5       // -1...1
+    var centerX: Double = 0.5
+    var centerY: Double = 0.5
+    var radius: Double = 0.4       // pecahan sisi terpendek
+}
+
+// MARK: - Transformasi
+
+struct CropParams: Codable, Equatable {
+    var x: Double = 0              // sudut kiri atas, pecahan lebar (bingkai setelah diluruskan)
+    var y: Double = 0
+    var w: Double = 1
+    var h: Double = 1
+    var angle: Double = 0          // derajat, searah jarum jam
+}
+
+struct RotateFreeParams: Codable, Equatable {
+    var angle: Double = 0          // derajat, searah jarum jam
+    var expand: Bool = true
+    var fill: RGBAColor = RGBAColor.clear
+}
+
+struct ResizeParams: Codable, Equatable {
+    var sx: Double = 1
+    var sy: Double = 1
+}
+
+struct BorderParams: Codable, Equatable {
+    var left: Double = 0.05        // pecahan sisi terpendek
+    var top: Double = 0.05
+    var right: Double = 0.05
+    var bottom: Double = 0.05
+    var color: RGBAColor = RGBAColor.white
+}
+
+// MARK: - Kuas
+
+enum StrokeKind: String, Codable {
+    case color
+    case gray
+    case eraser
+}
+
+struct StrokePoint: Codable, Equatable {
+    var x: Double
+    var y: Double
+    var p: Double = 1.0            // tekanan 0...1
+}
+
+struct StrokeSpec: Codable, Equatable, Identifiable {
+    var id: UUID = UUID()
+    var kind: StrokeKind = .color
+    var color: RGBAColor = RGBAColor(r: 1.0, g: 0.25, b: 0.3)
+    var size: Double = 0.03        // diameter, pecahan lebar kanvas
+    var hardness: Double = 0.8     // 0...1
+    var opacity: Double = 1.0
+    var points: [StrokePoint] = []
+}
+
+// MARK: - Objek (teks, balon, stiker)
+
+enum ObjectType: String, Codable {
+    case text
+    case bubble
+    case sticker
+}
+
+struct TextSpec: Codable, Equatable {
+    var string: String = "Teks"
+    var fontName: String = ""      // kosong = font sistem
+    var design: Int = 0            // 0 standar, 1 serif, 2 bulat, 3 monospasi (font sistem saja)
+    var bold: Bool = true
+    var italic: Bool = false
+    var fontSize: Double = 0.09    // pecahan lebar kanvas
+    var lineSpacing: Double = 0    // pecahan ukuran font
+    var alignment: Int = 1         // 0 kiri, 1 tengah, 2 kanan
+    var fill: RGBAColor = RGBAColor.white
+    var strokeOn: Bool = true
+    var strokeWidth: Double = 0.1  // pecahan ukuran font
+    var strokeColor: RGBAColor = RGBAColor.black
+    var shadowOn: Bool = false
+    var shadowColor: RGBAColor = RGBAColor(r: 0, g: 0, b: 0, a: 0.6)
+    var shadowX: Double = 0.04     // pecahan ukuran font
+    var shadowY: Double = 0.06
+    var shadowBlur: Double = 0.08
+    var maxWidth: Double = 0.85    // lebar pembungkus teks, pecahan lebar kanvas
+}
+
+extension TextSpec {
+    /// Gaya bawaan untuk teks di dalam balon kata.
+    static var bubbleDefault: TextSpec {
+        var t = TextSpec()
+        t.string = "Halo!"
+        t.fill = RGBAColor.black
+        t.strokeOn = false
+        t.bold = false
+        t.fontSize = 0.06
+        t.maxWidth = 0.4
+        return t
+    }
+}
+
+enum BubbleStyle: String, Codable, CaseIterable {
+    case speech
+    case thought
+    case scream
+    case whisper
+}
+
+enum BubbleShape: String, Codable, CaseIterable {
+    case round
+    case square
+}
+
+struct BubbleSpec: Codable, Equatable {
+    var style: BubbleStyle = .speech
+    var shape: BubbleShape = .round
+    var text: TextSpec = TextSpec.bubbleDefault
+    var fill: RGBAColor = RGBAColor.white
+    var border: RGBAColor = RGBAColor.black
+    var borderWidth: Double = 0.006   // pecahan lebar kanvas
+    var tailX: Double = -0.25         // ujung ekor relatif terhadap pusat balon, satuan lebar balon
+    var tailY: Double = 0.85          // satuan tinggi balon
+}
+
+struct StickerSpec: Codable, Equatable {
+    var id: String                    // id stiker vektor, atau karakter emoji
+    var isEmoji: Bool = false
+}
+
+struct CanvasObject: Codable, Equatable, Identifiable {
+    var id: UUID = UUID()
+    var type: ObjectType
+    var cx: Double = 0.5              // pusat, pecahan lebar kanvas
+    var cy: Double = 0.5              // pusat, pecahan tinggi kanvas (ke bawah)
+    var scale: Double = 1.0
+    var rotation: Double = 0          // radian, searah jarum jam di layar
+    var opacity: Double = 1.0
+    var flipX: Bool = false
+    var text: TextSpec? = nil
+    var bubble: BubbleSpec? = nil
+    var sticker: StickerSpec? = nil
+}
+
+// MARK: - Langkah
+
+enum StepKind: String, Codable {
+    case adjust
+    case effect
+    case distort
+    case crop
+    case rotate90
+    case rotateFree
+    case flip
+    case resize
+    case border
+    case paint
+    case bake
+}
+
+/// Satu langkah pada daftar operasi. Hanya satu muatan yang terisi sesuai `kind`.
+struct EditStep: Codable, Equatable, Identifiable {
+    var id: UUID = UUID()
+    var kind: StepKind
+    var adjust: AdjustParams? = nil
+    var effect: EffectParams? = nil
+    var distort: DistortParams? = nil
+    var crop: CropParams? = nil
+    var quarterTurns: Int? = nil
+    var rotateFree: RotateFreeParams? = nil
+    var flipH: Bool? = nil
+    var flipV: Bool? = nil
+    var resize: ResizeParams? = nil
+    var border: BorderParams? = nil
+    var paint: [StrokeSpec]? = nil
+    var objects: [CanvasObject]? = nil
+    var maskID: String? = nil
+}
+
+extension EditStep {
+    static func adjusting(_ p: AdjustParams) -> EditStep {
+        var s = EditStep(kind: .adjust)
+        s.adjust = p
+        return s
+    }
+
+    static func applyingEffect(_ p: EffectParams) -> EditStep {
+        var s = EditStep(kind: .effect)
+        s.effect = p
+        return s
+    }
+
+    static func distorting(_ p: DistortParams) -> EditStep {
+        var s = EditStep(kind: .distort)
+        s.distort = p
+        return s
+    }
+
+    static func cropping(_ p: CropParams) -> EditStep {
+        var s = EditStep(kind: .crop)
+        s.crop = p
+        return s
+    }
+
+    static func rotating90(_ quarterTurns: Int) -> EditStep {
+        var s = EditStep(kind: .rotate90)
+        s.quarterTurns = ((quarterTurns % 4) + 4) % 4
+        return s
+    }
+
+    static func rotatingFree(_ p: RotateFreeParams) -> EditStep {
+        var s = EditStep(kind: .rotateFree)
+        s.rotateFree = p
+        return s
+    }
+
+    static func flipping(horizontal: Bool, vertical: Bool) -> EditStep {
+        var s = EditStep(kind: .flip)
+        s.flipH = horizontal
+        s.flipV = vertical
+        return s
+    }
+
+    static func resizing(_ p: ResizeParams) -> EditStep {
+        var s = EditStep(kind: .resize)
+        s.resize = p
+        return s
+    }
+
+    static func adding(border p: BorderParams) -> EditStep {
+        var s = EditStep(kind: .border)
+        s.border = p
+        return s
+    }
+
+    static func painting(_ strokes: [StrokeSpec]) -> EditStep {
+        var s = EditStep(kind: .paint)
+        s.paint = strokes
+        return s
+    }
+
+    static func baking(_ objects: [CanvasObject]) -> EditStep {
+        var s = EditStep(kind: .bake)
+        s.objects = objects
+        return s
+    }
+
+    /// Langkah geometri mengubah bingkai gambar, sehingga objek yang masih mengambang
+    /// harus "diterapkan" lebih dulu.
+    var isGeometric: Bool {
+        switch kind {
+        case .crop, .rotate90, .rotateFree, .flip, .resize, .border:
+            return true
+        default:
+            return false
+        }
+    }
+}
+
+// MARK: - Keadaan penyuntingan
+
+struct EditState: Codable, Equatable {
+    var steps: [EditStep] = []
+    var liveObjects: [CanvasObject] = []
+    var livePaint: [StrokeSpec] = []
+
+    var isEmpty: Bool {
+        return steps.isEmpty && liveObjects.isEmpty && livePaint.isEmpty
+    }
+}

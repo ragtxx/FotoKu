@@ -113,7 +113,10 @@ jobs:
           done
           LIPO="$(lipo -info "$APP/${APP_NAME}")"
           echo "$LIPO"
-          echo "$LIPO" | grep -q "arm64"
+          case "$LIPO" in
+            *arm64*) ;;
+            *) echo "Biner tidak berisi arm64"; exit 1 ;;
+          esac
           {
             echo "### Hasil validasi IPA"
             echo ""
@@ -188,3 +191,86 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "Build terbaru (nomor ${{ github.run_number }})" \
             --notes "Build otomatis dari commit ${SHORT}, nomor run ${{ github.run_number }}. Ini file IPA terbaru (tanpa tanda tangan). Pasang dengan Sideloadly; lihat INSTALL.md."
+
+  simulator-tests:
+    name: Tes unit dan tangkapan layar (simulator)
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v7
+
+      - name: Pasang XcodeGen dan buat proyek
+        run: |
+          brew install xcodegen
+          xcodegen generate --spec project.yml
+
+      - name: Pilih simulator iPhone
+        id: sim
+        run: |
+          xcrun simctl list devices available | head -n 40
+          UDID="$(python3 Tools/pick_simulator.py)"
+          echo "UDID terpilih: $UDID"
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+
+      - name: Jalankan tes unit di simulator
+        run: |
+          set -o pipefail
+          UDID="${{ steps.sim.outputs.udid }}"
+          if ! xcodebuild test \
+              -project "${APP_NAME}.xcodeproj" \
+              -scheme "${APP_NAME}" \
+              -destination "platform=iOS Simulator,id=${UDID}" \
+              -derivedDataPath build-sim \
+              -resultBundlePath TestResults.xcresult \
+              CODE_SIGNING_ALLOWED=NO > test.log 2>&1; then
+            echo "::error::Tes atau build simulator gagal. Baris penting:"
+            grep -E "error:|failed|\*\* TEST FAILED|\*\* BUILD FAILED" test.log | sort -u | head -100 || true
+            echo "---- 80 baris terakhir test.log ----"
+            tail -n 80 test.log
+            exit 1
+          fi
+          grep -E "Executed [0-9]+ tests" test.log | tail -n 2
+
+      - name: Tangkapan layar simulator
+        if: always()
+        run: |
+          UDID="${{ steps.sim.outputs.udid }}"
+          APP="build-sim/Build/Products/Debug-iphonesimulator/${APP_NAME}.app"
+          if [ ! -d "$APP" ]; then
+            echo "Tidak ada .app hasil build simulator; langkah ini dilewati."
+            exit 0
+          fi
+          mkdir -p screenshots
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl launch "$UDID" "$BUNDLE_ID" -FKDemo
+          sleep 8
+          xcrun simctl io "$UDID" screenshot screenshots/01-beranda.png
+          xcrun simctl terminate "$UDID" "$BUNDLE_ID" || true
+          xcrun simctl launch "$UDID" "$BUNDLE_ID" -FKDemo -FKDemoOpen
+          sleep 10
+          xcrun simctl io "$UDID" screenshot screenshots/02-editor.png
+          xcrun simctl terminate "$UDID" "$BUNDLE_ID" || true
+          ls -l screenshots
+
+      - name: Unggah tangkapan layar
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: simulator-screenshots-run${{ github.run_number }}
+          path: screenshots
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Unggah hasil tes
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-run${{ github.run_number }}
+          path: |
+            test.log
+            TestResults.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
