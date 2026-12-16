@@ -8,7 +8,7 @@ struct PickedImageFile: Transferable {
     let url: URL
 
     static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(importedContentType: .image) { received in
+        FileRepresentation(importedContentType: .image) { (received: ReceivedTransferredFile) -> PickedImageFile in
             let dir = FileManager.default.temporaryDirectory
                 .appendingPathComponent("picked-" + UUID().uuidString, isDirectory: true)
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

@@ -6,6 +6,22 @@ final class ZoomCanvas: UIScrollView, UIScrollViewDelegate {
     let imageView = UIImageView()
     private var lastImageSize = CGSize.zero
     private var lastBoundsSize = CGSize.zero
+    private var doubleTapRecognizer: UITapGestureRecognizer?
+
+    /// Matikan zoom dan geser (mis. saat alat potong aktif).
+    var zoomEnabled = true {
+        didSet {
+            if zoomEnabled == oldValue { return }
+            isScrollEnabled = zoomEnabled
+            pinchGestureRecognizer?.isEnabled = zoomEnabled
+            doubleTapRecognizer?.isEnabled = zoomEnabled
+            if !zoomEnabled {
+                setZoomScale(1, animated: false)
+                contentOffset = CGPoint.zero
+                centerContent()
+            }
+        }
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -24,6 +40,7 @@ final class ZoomCanvas: UIScrollView, UIScrollViewDelegate {
         let doubleTap = UITapGestureRecognizer(target: self, action: #selector(handleDoubleTap(_:)))
         doubleTap.numberOfTapsRequired = 2
         addGestureRecognizer(doubleTap)
+        doubleTapRecognizer = doubleTap
     }
 
     required init?(coder: NSCoder) {
@@ -104,12 +121,14 @@ final class ZoomCanvas: UIScrollView, UIScrollViewDelegate {
 /// Pembungkus SwiftUI untuk kanvas.
 struct CanvasView: UIViewRepresentable {
     let image: UIImage?
+    var zoomEnabled: Bool = true
 
     func makeUIView(context: Context) -> ZoomCanvas {
         return ZoomCanvas(frame: CGRect.zero)
     }
 
     func updateUIView(_ uiView: ZoomCanvas, context: Context) {
+        uiView.zoomEnabled = zoomEnabled
         uiView.setImage(image)
     }
 }

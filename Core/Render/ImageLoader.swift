@@ -29,11 +29,16 @@ enum ImageLoader {
 
     /// Thumbnail dengan orientasi diterapkan, sisi terpanjang paling banyak `maxPixel`.
     static func thumbnail(source: CGImageSource, maxPixel: Int) -> CGImage? {
+        // Jangan pernah memperbesar: batasi pada sisi terpanjang gambar asli.
+        var limit = maxPixel
+        if let size = pixelSize(source: source) {
+            limit = min(maxPixel, Int(max(size.width, size.height)))
+        }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
             kCGImageSourceShouldCacheImmediately: true,
-            kCGImageSourceThumbnailMaxPixelSize: maxPixel
+            kCGImageSourceThumbnailMaxPixelSize: max(limit, 1)
         ]
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
@@ -63,17 +68,19 @@ enum ImageLoader {
 
     /// Ekstensi berkas yang cocok dengan jenis data gambar (jpg, heic, png, ...).
     static func fileExtension(source: CGImageSource) -> String {
-        if let uti = CGImageSourceGetType(source) as String?,
-           let type = UTType(uti),
-           let ext = type.preferredFilenameExtension {
-            return ext
+        if let cfType = CGImageSourceGetType(source) {
+            let identifier = cfType as String
+            if let type = UTType(identifier), let ext = type.preferredFilenameExtension {
+                // "jpeg" -> "jpg" supaya nama berkas lebih lazim.
+                return ext == "jpeg" ? "jpg" : ext
+            }
         }
         return "jpg"
     }
 
     static func jpegData(from image: CGImage, quality: Double) -> Data? {
         let data = NSMutableData()
-        guard let dest = CGImageDestinationCreateWithData(data, UTType.jpeg.identifier as CFString, 1, nil) else {
+        guard let dest = CGImageDestinationCreateWithData(data as CFMutableData, UTType.jpeg.identifier as CFString, 1, nil) else {
             return nil
         }
         let props: [CFString: Any] = [kCGImageDestinationLossyCompressionQuality: quality]

@@ -3,6 +3,9 @@ import SwiftUI
 enum EditorTool {
     case none
     case adjust
+    case effects
+    case distort
+    case crop
 }
 
 /// Tombol alat pada bilah bawah.
@@ -32,6 +35,7 @@ struct ToolButton: View {
 
 struct EditorView: View {
     @StateObject private var vm: EditorViewModel
+    @StateObject private var crop = CropSession()
     @State private var tool: EditorTool = .none
     @State private var showHistory = false
     @State private var showExport = false
@@ -43,8 +47,20 @@ struct EditorView: View {
     private var bottomBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 2) {
+                ToolButton(icon: "crop", title: L("Potong")) {
+                    if let size = vm.displayImage?.size {
+                        crop.begin(imageSize: size)
+                        tool = .crop
+                    }
+                }
+                ToolButton(icon: "wand.and.stars", title: L("Efek")) {
+                    tool = .effects
+                }
                 ToolButton(icon: "slider.horizontal.3", title: L("Warna")) {
                     tool = .adjust
+                }
+                ToolButton(icon: "arrow.up.left.and.arrow.down.right", title: L("Distorsi")) {
+                    tool = .distort
                 }
                 ToolButton(icon: "rotate.left", title: L("Putar kiri")) {
                     vm.rotate90(clockwise: false)
@@ -73,7 +89,10 @@ struct EditorView: View {
         VStack(spacing: 0) {
             ZStack {
                 Color(white: 0.09)
-                CanvasView(image: vm.displayImage)
+                CanvasView(image: vm.displayImage, zoomEnabled: tool != .crop)
+                if tool == .crop, let size = vm.displayImage?.size {
+                    CropOverlay(session: crop, imageSize: size)
+                }
                 if vm.isLoading {
                     ProgressView()
                         .progressViewStyle(.circular)
@@ -87,6 +106,18 @@ struct EditorView: View {
             }
             if tool == .adjust {
                 AdjustPanel(vm: vm) {
+                    tool = .none
+                }
+            } else if tool == .effects {
+                EffectsPanel(vm: vm) {
+                    tool = .none
+                }
+            } else if tool == .distort {
+                DistortPanel(vm: vm) {
+                    tool = .none
+                }
+            } else if tool == .crop {
+                CropPanel(vm: vm, session: crop) {
                     tool = .none
                 }
             } else {

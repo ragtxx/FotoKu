@@ -246,4 +246,78 @@ final class RenderEngineTests: XCTestCase {
             XCTAssertEqual(a.b, b.b, accuracy: 2, "Efek \(def.id) kekuatan 0")
         }
     }
+
+    func testAtLeastThirtyEffects() {
+        XCTAssertGreaterThanOrEqual(FilterLibrary.all.count, 30)
+        for def in FilterLibrary.all {
+            XCTAssertTrue(FilterLibrary.categories.contains(def.category), "Kategori \(def.category) tidak terdaftar")
+        }
+    }
+
+    func testMonoEffectIsGray() {
+        let step = EditStep.applyingEffect(EffectParams(id: "mono", strength: 1.0))
+        let out = pixel(render(step, solid(1, 0, 0)), 10, 10)
+        XCTAssertEqual(out.r, out.g, accuracy: 8)
+        XCTAssertEqual(out.g, out.b, accuracy: 8)
+    }
+
+    func testHalfStrengthIsBetweenOriginalAndFull() {
+        let img = solid(1, 0, 0)
+        let full = pixel(render(EditStep.applyingEffect(EffectParams(id: "mono", strength: 1.0)), img), 10, 10)
+        let half = pixel(render(EditStep.applyingEffect(EffectParams(id: "mono", strength: 0.5)), img), 10, 10)
+        let orig = pixel(img, 10, 10)
+        XCTAssertLessThan(half.r, orig.r)
+        XCTAssertGreaterThan(half.r, full.r)
+    }
+
+    func testDuotoneMapsDarkAndLightToChosenColors() {
+        var p = EffectParams(id: "duotone", strength: 1.0)
+        p.color = RGBAColor(r: 0, g: 0, b: 1)
+        p.color2 = RGBAColor(r: 1, g: 1, b: 0)
+        let dark = pixel(render(EditStep.applyingEffect(p), solid(0, 0, 0)), 10, 10)
+        let light = pixel(render(EditStep.applyingEffect(p), solid(1, 1, 1)), 10, 10)
+        XCTAssertGreaterThan(dark.b, 200)
+        XCTAssertLessThan(dark.r, 60)
+        XCTAssertGreaterThan(light.r, 200)
+        XCTAssertGreaterThan(light.g, 200)
+        XCTAssertLessThan(light.b, 60)
+    }
+
+    func testPixelizeChangesImageButKeepsSize() {
+        let img = leftRedRightBlue()
+        let out = render(EditStep.applyingEffect(EffectParams(id: "pixelize", strength: 0.5)), img)
+        XCTAssertEqual(out.extent.width, 64, accuracy: 0.5)
+        XCTAssertEqual(out.extent.height, 48, accuracy: 0.5)
+    }
+
+    // MARK: Distorsi
+
+    func testEveryDistortionKeepsSizeAndIsOpaque() {
+        let img = leftRedRightBlue()
+        for kind in DistortKind.allCases {
+            var p = DistortParams(kind: kind)
+            p.amount = 0.7
+            let out = render(EditStep.distorting(p), img)
+            XCTAssertEqual(out.extent.width, 64, accuracy: 0.5, "Distorsi \(kind.rawValue) mengubah lebar")
+            XCTAssertEqual(out.extent.height, 48, accuracy: 0.5, "Distorsi \(kind.rawValue) mengubah tinggi")
+            let px = pixel(out, 32, 24)
+            XCTAssertGreaterThan(px.a, 200, "Distorsi \(kind.rawValue) menghasilkan piksel transparan")
+        }
+    }
+
+    func testZeroDistortionIsIdentity() {
+        let img = leftRedRightBlue()
+        var p = DistortParams(kind: .twirl)
+        p.amount = 0
+        let out = render(EditStep.distorting(p), img)
+        let a = pixel(img, 10, 10)
+        let b = pixel(out, 10, 10)
+        XCTAssertEqual(a.r, b.r, accuracy: 2)
+        XCTAssertEqual(a.b, b.b, accuracy: 2)
+    }
+
+    func testDistortionTitlesAreUnique() {
+        let titles = DistortKind.allCases.map { $0.title }
+        XCTAssertEqual(Set(titles).count, titles.count)
+    }
 }

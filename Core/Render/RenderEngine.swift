@@ -50,7 +50,11 @@ final class RenderEngine {
             if let p = step.border {
                 out = GeometryPipeline.border(p, img)
             }
-        case .distort, .paint, .bake:
+        case .distort:
+            if let p = step.distort {
+                out = DistortPipeline.apply(p, to: img)
+            }
+        case .paint, .bake:
             break
         }
         return out.fkNormalized()
