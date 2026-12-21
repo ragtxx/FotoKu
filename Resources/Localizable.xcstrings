@@ -34,6 +34,17 @@
         }
       }
     },
+    "180°": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "180°"
+          }
+        }
+      }
+    },
     "2:3": {
       "extractionState": "manual",
       "localizations": {
@@ -100,6 +111,28 @@
         }
       }
     },
+    "90° kanan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "90° right"
+          }
+        }
+      }
+    },
+    "90° kiri": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "90° left"
+          }
+        }
+      }
+    },
     "9:16": {
       "extractionState": "manual",
       "localizations": {
@@ -122,6 +155,39 @@
         }
       }
     },
+    "Alam": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nature"
+          }
+        }
+      }
+    },
+    "Alis Tebal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bushy Eyebrows"
+          }
+        }
+      }
+    },
+    "Api": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flame"
+          }
+        }
+      }
+    },
     "Asli": {
       "extractionState": "manual",
       "localizations": {
@@ -129,6 +195,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Original"
+          }
+        }
+      }
+    },
+    "Atas": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top"
           }
         }
       }
@@ -144,6 +221,17 @@
         }
       }
     },
+    "Awan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud"
+          }
+        }
+      }
+    },
     "Bagikan...": {
       "extractionState": "manual",
       "localizations": {
@@ -151,6 +239,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Share..."
+          }
+        }
+      }
+    },
+    "Balon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bubble"
+          }
+        }
+      }
+    },
+    "Balon Udara": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balloon"
           }
         }
       }
@@ -166,6 +276,17 @@
         }
       }
     },
+    "Bawah": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bottom"
+          }
+        }
+      }
+    },
     "Bayangan": {
       "extractionState": "manual",
       "localizations": {
@@ -173,6 +294,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shadows"
+          }
+        }
+      }
+    },
+    "Bayangan X": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shadow X"
+          }
+        }
+      }
+    },
+    "Bayangan Y": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shadow Y"
+          }
+        }
+      }
+    },
+    "Bayangan teks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text shadow"
           }
         }
       }
@@ -210,6 +364,83 @@
         }
       }
     },
+    "Bibir": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lips"
+          }
+        }
+      }
+    },
+    "Bicara": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speech"
+          }
+        }
+      }
+    },
+    "Bingkai": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frames"
+          }
+        }
+      }
+    },
+    "Bintang": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Star"
+          }
+        }
+      }
+    },
+    "Bintang & Langit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stars & Sky"
+          }
+        }
+      }
+    },
+    "Bintang Bulat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Round Star"
+          }
+        }
+      }
+    },
+    "Bisik": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whisper"
+          }
+        }
+      }
+    },
     "Blur": {
       "extractionState": "manual",
       "localizations": {
@@ -239,6 +470,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "Create"
+          }
+        }
+      }
+    },
+    "Bulan Sabit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crescent Moon"
+          }
+        }
+      }
+    },
+    "Bulat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Round"
+          }
+        }
+      }
+    },
+    "Bunga": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flower"
           }
         }
       }
@@ -276,6 +540,17 @@
         }
       }
     },
+    "Centang": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check Mark"
+          }
+        }
+      }
+    },
     "Cepat (diperkecil ke 2048 px)": {
       "extractionState": "manual",
       "localizations": {
@@ -294,6 +569,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Story 9:16"
+          }
+        }
+      }
+    },
+    "Cermin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mirror"
           }
         }
       }
@@ -331,6 +617,17 @@
         }
       }
     },
+    "Cermin objek": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mirror object"
+          }
+        }
+      }
+    },
     "Cermin vertikal": {
       "extractionState": "manual",
       "localizations": {
@@ -338,6 +635,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Flip vertical"
+          }
+        }
+      }
+    },
+    "Cincin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring"
+          }
+        }
+      }
+    },
+    "Cinta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Love"
           }
         }
       }
@@ -375,6 +694,28 @@
         }
       }
     },
+    "Dasi Kupu-kupu": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bow Tie"
+          }
+        }
+      }
+    },
+    "Daun": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leaf"
+          }
+        }
+      }
+    },
     "Detail Tajam": {
       "extractionState": "manual",
       "localizations": {
@@ -404,6 +745,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Distort"
+          }
+        }
+      }
+    },
+    "Dua Hati": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two Hearts"
           }
         }
       }
@@ -463,6 +815,17 @@
         }
       }
     },
+    "Emoji": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emoji"
+          }
+        }
+      }
+    },
     "Favorit": {
       "extractionState": "manual",
       "localizations": {
@@ -503,6 +866,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Round Focus"
+          }
+        }
+      }
+    },
+    "Font": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Font"
           }
         }
       }
@@ -584,6 +958,28 @@
         }
       }
     },
+    "Gandakan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicate"
+          }
+        }
+      }
+    },
+    "Gandakan objek": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicate object"
+          }
+        }
+      }
+    },
     "Ganti nama": {
       "extractionState": "manual",
       "localizations": {
@@ -591,6 +987,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rename"
+          }
+        }
+      }
+    },
+    "Garis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outline"
           }
         }
       }
@@ -606,6 +1013,28 @@
         }
       }
     },
+    "Garis balon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bubble outline"
+          }
+        }
+      }
+    },
+    "Garis tepi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outline"
+          }
+        }
+      }
+    },
     "Gembung & Cubit": {
       "extractionState": "manual",
       "localizations": {
@@ -613,6 +1042,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bulge & Pinch"
+          }
+        }
+      }
+    },
+    "Geser ekor balon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move bubble tail"
+          }
+        }
+      }
+    },
+    "Geser objek": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move object"
+          }
+        }
+      }
+    },
+    "Gunung": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mountain"
+          }
+        }
+      }
+    },
+    "Hadiah": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gift"
           }
         }
       }
@@ -639,6 +1112,28 @@
         }
       }
     },
+    "Hapus coretan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear strokes"
+          }
+        }
+      }
+    },
+    "Hapus objek": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete object"
+          }
+        }
+      }
+    },
     "Hapus proyek?": {
       "extractionState": "manual",
       "localizations": {
@@ -646,6 +1141,61 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delete project?"
+          }
+        }
+      }
+    },
+    "Hati Garis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heart Outline"
+          }
+        }
+      }
+    },
+    "Hati Merah": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red Heart"
+          }
+        }
+      }
+    },
+    "Hati Panah": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heart with Arrow"
+          }
+        }
+      }
+    },
+    "Hati Patah": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Broken Heart"
+          }
+        }
+      }
+    },
+    "Hidung Badut": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clown Nose"
           }
         }
       }
@@ -679,6 +1229,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Invert"
+          }
+        }
+      }
+    },
+    "Isi sudut": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corner fill"
           }
         }
       }
@@ -727,6 +1288,127 @@
         }
       }
     },
+    "Jarak baris": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Line spacing"
+          }
+        }
+      }
+    },
+    "Jejak Kaki": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paw Print"
+          }
+        }
+      }
+    },
+    "Jenggot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beard"
+          }
+        }
+      }
+    },
+    "Kacamata": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glasses"
+          }
+        }
+      }
+    },
+    "Kacamata 3D": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D Glasses"
+          }
+        }
+      }
+    },
+    "Kacamata Bintang": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Star Glasses"
+          }
+        }
+      }
+    },
+    "Kacamata Bulat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Round Glasses"
+          }
+        }
+      }
+    },
+    "Kacamata Hati": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heart Glasses"
+          }
+        }
+      }
+    },
+    "Kacamata Hitam": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunglasses"
+          }
+        }
+      }
+    },
+    "Kacamata Kotak": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Square Glasses"
+          }
+        }
+      }
+    },
+    "Kacamata Pilot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviator Glasses"
+          }
+        }
+      }
+    },
     "Kamera": {
       "extractionState": "manual",
       "localizations": {
@@ -745,6 +1427,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plastic Camera"
+          }
+        }
+      }
+    },
+    "Kanan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right"
           }
         }
       }
@@ -782,6 +1475,39 @@
         }
       }
     },
+    "Ke belakang": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send to back"
+          }
+        }
+      }
+    },
+    "Ke depan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bring to front"
+          }
+        }
+      }
+    },
+    "Keburaman": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blur"
+          }
+        }
+      }
+    },
     "Kecerahan": {
       "extractionState": "manual",
       "localizations": {
@@ -789,6 +1515,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Brightness"
+          }
+        }
+      }
+    },
+    "Kekerasan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hardness"
           }
         }
       }
@@ -804,6 +1541,28 @@
         }
       }
     },
+    "Kembang Api": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fireworks"
+          }
+        }
+      }
+    },
+    "Kepingan Salju": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snowflake"
+          }
+        }
+      }
+    },
     "Ketajaman": {
       "extractionState": "manual",
       "localizations": {
@@ -811,6 +1570,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sharpness"
+          }
+        }
+      }
+    },
+    "Ketik teks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type text"
           }
         }
       }
@@ -848,6 +1618,28 @@
         }
       }
     },
+    "Kilau": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparkle"
+          }
+        }
+      }
+    },
+    "Kiri": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left"
+          }
+        }
+      }
+    },
     "Komik": {
       "extractionState": "manual",
       "localizations": {
@@ -855,6 +1647,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Comic"
+          }
+        }
+      }
+    },
+    "Konfeti": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confetti"
           }
         }
       }
@@ -892,6 +1695,83 @@
         }
       }
     },
+    "Kuas": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brush"
+          }
+        }
+      }
+    },
+    "Kuas abu-abu": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gray brush"
+          }
+        }
+      }
+    },
+    "Kuas warna": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color brush"
+          }
+        }
+      }
+    },
+    "Kue Ulang Tahun": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birthday Cake"
+          }
+        }
+      }
+    },
+    "Kumis Melengkung": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curly Mustache"
+          }
+        }
+      }
+    },
+    "Kumis Tebal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thick Mustache"
+          }
+        }
+      }
+    },
+    "Kumis Tipis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thin Mustache"
+          }
+        }
+      }
+    },
     "Kunci proporsi": {
       "extractionState": "manual",
       "localizations": {
@@ -899,6 +1779,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lock proportions"
+          }
+        }
+      }
+    },
+    "Kupluk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beanie"
+          }
+        }
+      }
+    },
+    "Label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag"
           }
         }
       }
@@ -925,6 +1827,17 @@
         }
       }
     },
+    "Lebar teks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text width"
+          }
+        }
+      }
+    },
     "Lingkar": {
       "extractionState": "manual",
       "localizations": {
@@ -932,6 +1845,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Circular Wrap"
+          }
+        }
+      }
+    },
+    "Lingkaran Sorot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlight Circle"
           }
         }
       }
@@ -958,6 +1882,17 @@
         }
       }
     },
+    "Mahkota": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crown"
+          }
+        }
+      }
+    },
     "Maksimum (kualitas penuh)": {
       "extractionState": "manual",
       "localizations": {
@@ -969,6 +1904,28 @@
         }
       }
     },
+    "Mata Lucu": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Googly Eyes"
+          }
+        }
+      }
+    },
+    "Matahari": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sun"
+          }
+        }
+      }
+    },
     "Matte": {
       "extractionState": "manual",
       "localizations": {
@@ -976,6 +1933,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Matte"
+          }
+        }
+      }
+    },
+    "Mawar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rose"
           }
         }
       }
@@ -1020,6 +1988,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "Miniature"
+          }
+        }
+      }
+    },
+    "Miring": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Italic"
+          }
+        }
+      }
+    },
+    "Monokel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monocle"
+          }
+        }
+      }
+    },
+    "Monospasi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monospaced"
           }
         }
       }
@@ -1079,6 +2080,17 @@
         }
       }
     },
+    "Opasitas": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opacity"
+          }
+        }
+      }
+    },
     "PNG (tanpa kehilangan)": {
       "extractionState": "manual",
       "localizations": {
@@ -1086,6 +2098,94 @@
           "stringUnit": {
             "state": "translated",
             "value": "PNG (lossless)"
+          }
+        }
+      }
+    },
+    "Panah & Tanda": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrows & Marks"
+          }
+        }
+      }
+    },
+    "Panah Ganda": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Double Arrow"
+          }
+        }
+      }
+    },
+    "Panah Lengkung": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curved Arrow"
+          }
+        }
+      }
+    },
+    "Panah Lurus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Straight Arrow"
+          }
+        }
+      }
+    },
+    "Pelangi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rainbow"
+          }
+        }
+      }
+    },
+    "Penghapus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eraser"
+          }
+        }
+      }
+    },
+    "Perluas kanvas agar semua terlihat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expand canvas so everything stays visible"
+          }
+        }
+      }
+    },
+    "Perluas tepi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expand edges"
           }
         }
       }
@@ -1112,6 +2212,17 @@
         }
       }
     },
+    "Pesta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Party"
+          }
+        }
+      }
+    },
     "Peta Panas": {
       "extractionState": "manual",
       "localizations": {
@@ -1123,6 +2234,39 @@
         }
       }
     },
+    "Petir": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lightning Bolt"
+          }
+        }
+      }
+    },
+    "Piala": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trophy"
+          }
+        }
+      }
+    },
+    "Pikiran": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thought"
+          }
+        }
+      }
+    },
     "Piksel": {
       "extractionState": "manual",
       "localizations": {
@@ -1130,6 +2274,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pixel"
+          }
+        }
+      }
+    },
+    "Pita Judul": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Title Ribbon"
+          }
+        }
+      }
+    },
+    "Pohon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tree"
+          }
+        }
+      }
+    },
+    "Posisi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position"
           }
         }
       }
@@ -1288,6 +2465,28 @@
         }
       }
     },
+    "Putar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotate"
+          }
+        }
+      }
+    },
+    "Putar 180°": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotate 180°"
+          }
+        }
+      }
+    },
     "Putar 90°": {
       "extractionState": "manual",
       "localizations": {
@@ -1295,6 +2494,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rotate 90°"
+          }
+        }
+      }
+    },
+    "Putar bebas": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free rotate"
           }
         }
       }
@@ -1317,6 +2527,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rotate left"
+          }
+        }
+      }
+    },
+    "Putar objek": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotate object"
           }
         }
       }
@@ -1387,6 +2608,17 @@
         }
       }
     },
+    "Samakan semua sisi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same on all sides"
+          }
+        }
+      }
+    },
     "Satu Warna": {
       "extractionState": "manual",
       "localizations": {
@@ -1438,6 +2670,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Done"
+          }
+        }
+      }
+    },
+    "Selotip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tape"
           }
         }
       }
@@ -1504,6 +2747,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sepia"
+          }
+        }
+      }
+    },
+    "Seret titik kuning di kanvas untuk mengarahkan ekor balon.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag the yellow dot on the canvas to aim the bubble tail."
+          }
+        }
+      }
+    },
+    "Serif": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serif"
+          }
+        }
+      }
+    },
+    "Setelah ditambah, seret titik kuning untuk mengarahkan ekor balon.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After adding, drag the yellow dot to aim the bubble tail."
+          }
+        }
+      }
+    },
+    "Silang": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cross"
           }
         }
       }
@@ -1596,6 +2883,50 @@
         }
       }
     },
+    "Standar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard"
+          }
+        }
+      }
+    },
+    "Stiker": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stickers"
+          }
+        }
+      }
+    },
+    "Sudut": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angle"
+          }
+        }
+      }
+    },
+    "Sudut Foto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo Corners"
+          }
+        }
+      }
+    },
     "Suhu": {
       "extractionState": "manual",
       "localizations": {
@@ -1607,6 +2938,61 @@
         }
       }
     },
+    "Surat Cinta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Love Letter"
+          }
+        }
+      }
+    },
+    "Tambah": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        }
+      }
+    },
+    "Tambah balon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add bubble"
+          }
+        }
+      }
+    },
+    "Tambah stiker": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add sticker"
+          }
+        }
+      }
+    },
+    "Tambah teks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add text"
+          }
+        }
+      }
+    },
     "Tambahkan teks \"Dibuat dengan FotoKu\"": {
       "extractionState": "manual",
       "localizations": {
@@ -1614,6 +3000,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add the text \"Made with FotoKu\""
+          }
+        }
+      }
+    },
+    "Tanda Seru": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exclamation Mark"
+          }
+        }
+      }
+    },
+    "Tanda Tanya": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Question Mark"
+          }
+        }
+      }
+    },
+    "Tanda tangan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signature"
+          }
+        }
+      }
+    },
+    "Tanggal & jam": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date & time"
           }
         }
       }
@@ -1640,6 +3070,61 @@
         }
       }
     },
+    "Tebal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bold"
+          }
+        }
+      }
+    },
+    "Tebal garis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Line width"
+          }
+        }
+      }
+    },
+    "Tekanan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pressure"
+          }
+        }
+      }
+    },
+    "Teks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text"
+          }
+        }
+      }
+    },
+    "Tengah": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Center"
+          }
+        }
+      }
+    },
     "Terakhir": {
       "extractionState": "manual",
       "localizations": {
@@ -1662,6 +3147,28 @@
         }
       }
     },
+    "Terapkan ke gambar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply to image"
+          }
+        }
+      }
+    },
+    "Teriak": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scream"
+          }
+        }
+      }
+    },
     "Terjadi masalah": {
       "extractionState": "manual",
       "localizations": {
@@ -1680,6 +3187,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saved to the Photos app."
+          }
+        }
+      }
+    },
+    "Tetesan Air": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Water Drop"
           }
         }
       }
@@ -1724,6 +3242,193 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tonal"
+          }
+        }
+      }
+    },
+    "Topeng": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mask"
+          }
+        }
+      }
+    },
+    "Topi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hats"
+          }
+        }
+      }
+    },
+    "Topi Jerami": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Straw Hat"
+          }
+        }
+      }
+    },
+    "Topi Koboi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cowboy Hat"
+          }
+        }
+      }
+    },
+    "Topi Natal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Santa Hat"
+          }
+        }
+      }
+    },
+    "Topi Penyihir": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Witch Hat"
+          }
+        }
+      }
+    },
+    "Topi Pesta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Party Hat"
+          }
+        }
+      }
+    },
+    "Topi Tinggi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top Hat"
+          }
+        }
+      }
+    },
+    "Transparan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transparent"
+          }
+        }
+      }
+    },
+    "Transparansi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transparency"
+          }
+        }
+      }
+    },
+    "Ubah": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transform"
+          }
+        }
+      }
+    },
+    "Ubah balon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit bubble"
+          }
+        }
+      }
+    },
+    "Ubah objek": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit object"
+          }
+        }
+      }
+    },
+    "Ubah teks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit text"
+          }
+        }
+      }
+    },
+    "Ubah ukuran": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resize"
+          }
+        }
+      }
+    },
+    "Ubah ukuran dan putar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resize and rotate"
+          }
+        }
+      }
+    },
+    "Ubah ukuran objek": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resize object"
           }
         }
       }
@@ -1783,6 +3488,17 @@
         }
       }
     },
+    "Wajah": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faces"
+          }
+        }
+      }
+    },
     "Warna": {
       "extractionState": "manual",
       "localizations": {
@@ -1838,6 +3554,50 @@
         }
       }
     },
+    "Warna balon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bubble color"
+          }
+        }
+      }
+    },
+    "Warna bayangan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shadow color"
+          }
+        }
+      }
+    },
+    "Warna garis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outline color"
+          }
+        }
+      }
+    },
+    "Warna isi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill color"
+          }
+        }
+      }
+    },
     "Warna latar": {
       "extractionState": "manual",
       "localizations": {
@@ -1845,6 +3605,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Background color"
+          }
+        }
+      }
+    },
+    "Warna teks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text color"
+          }
+        }
+      }
+    },
+    "Warna tepi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Border color"
           }
         }
       }

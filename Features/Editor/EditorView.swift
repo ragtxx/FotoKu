@@ -1,11 +1,16 @@
 import SwiftUI
 
-enum EditorTool {
+enum EditorTool: Equatable {
     case none
     case adjust
     case effects
     case distort
     case crop
+    case transform
+    case text
+    case bubble
+    case sticker
+    case brush
 }
 
 /// Tombol alat pada bilah bawah.
@@ -36,13 +41,49 @@ struct ToolButton: View {
 struct EditorView: View {
     @StateObject private var vm: EditorViewModel
     @StateObject private var crop = CropSession()
-    @State private var tool: EditorTool = .none
+    @State private var tool: EditorTool = EditorTool.none
     @State private var showHistory = false
     @State private var showExport = false
+    @State private var selectedObjectID: UUID? = nil
+    @State private var brush = BrushSettings()
 
     init(projectID: UUID) {
         _vm = StateObject(wrappedValue: EditorViewModel(projectID: projectID))
     }
+
+    // MARK: Keadaan alat
+
+    private var objectKind: ObjectToolKind? {
+        switch tool {
+        case .text: return ObjectToolKind.text
+        case .bubble: return ObjectToolKind.bubble
+        case .sticker: return ObjectToolKind.sticker
+        default: return nil
+        }
+    }
+
+    /// Zoom dan geser kanvas hanya saat alat tidak memakai sentuhan kanvas untuk hal lain.
+    private var zoomAllowed: Bool {
+        switch tool {
+        case .none, .adjust, .effects, .distort, .brush:
+            return true
+        default:
+            return false
+        }
+    }
+
+    private func openObjectTool(_ newTool: EditorTool) {
+        selectedObjectID = nil
+        tool = newTool
+    }
+
+    private func closeObjectTool() {
+        vm.flushPendingObjects()
+        selectedObjectID = nil
+        tool = EditorTool.none
+    }
+
+    // MARK: Bilah bawah
 
     private var bottomBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -50,17 +91,37 @@ struct EditorView: View {
                 ToolButton(icon: "crop", title: L("Potong")) {
                     if let size = vm.displayImage?.size {
                         crop.begin(imageSize: size)
-                        tool = .crop
+                        tool = EditorTool.crop
                     }
                 }
+                ToolButton(icon: "aspectratio", title: L("Ubah")) {
+                    tool = EditorTool.transform
+                }
                 ToolButton(icon: "wand.and.stars", title: L("Efek")) {
-                    tool = .effects
+                    tool = EditorTool.effects
                 }
                 ToolButton(icon: "slider.horizontal.3", title: L("Warna")) {
-                    tool = .adjust
+                    tool = EditorTool.adjust
                 }
                 ToolButton(icon: "arrow.up.left.and.arrow.down.right", title: L("Distorsi")) {
-                    tool = .distort
+                    tool = EditorTool.distort
+                }
+                ToolButton(icon: "textformat", title: L("Teks")) {
+                    openObjectTool(EditorTool.text)
+                }
+                ToolButton(icon: "bubble.left", title: L("Balon")) {
+                    openObjectTool(EditorTool.bubble)
+                }
+                ToolButton(icon: "face.smiling", title: L("Stiker")) {
+                    openObjectTool(EditorTool.sticker)
+                }
+                ToolButton(icon: "paintbrush.pointed", title: L("Kuas")) {
+                    tool = EditorTool.brush
+                }
+                if vm.hasLiveItems {
+                    ToolButton(icon: "checkmark.circle", title: L("Terapkan")) {
+                        vm.applyLiveToImage()
+                    }
                 }
                 ToolButton(icon: "rotate.left", title: L("Putar kiri")) {
                     vm.rotate90(clockwise: false)
@@ -85,12 +146,82 @@ struct EditorView: View {
         .background(.bar)
     }
 
+    @ViewBuilder
+    private var bottomPanel: some View {
+        switch tool {
+        case .adjust:
+            AdjustPanel(vm: vm) {
+                tool = EditorTool.none
+            }
+        case .effects:
+            EffectsPanel(vm: vm) {
+                tool = EditorTool.none
+            }
+        case .distort:
+            DistortPanel(vm: vm) {
+                tool = EditorTool.none
+            }
+        case .crop:
+            CropPanel(vm: vm, session: crop) {
+                tool = EditorTool.none
+            }
+        case .transform:
+            TransformPanel(vm: vm) {
+                tool = EditorTool.none
+            }
+        case .text:
+            ObjectsPanel(vm: vm, kind: ObjectToolKind.text, selectedID: $selectedObjectID) {
+                closeObjectTool()
+            }
+        case .bubble:
+            ObjectsPanel(vm: vm, kind: ObjectToolKind.bubble, selectedID: $selectedObjectID) {
+                closeObjectTool()
+            }
+        case .sticker:
+            ObjectsPanel(vm: vm, kind: ObjectToolKind.sticker, selectedID: $selectedObjectID) {
+                closeObjectTool()
+            }
+        case .brush:
+            BrushPanel(vm: vm, brush: $brush) {
+                tool = EditorTool.none
+            }
+        case .none:
+            bottomBar
+        }
+    }
+
+    // MARK: Kanvas
+
+    private var canvas: some View {
+        CanvasView(
+            image: vm.displayImage,
+            zoomEnabled: zoomAllowed,
+            objects: vm.displayObjects,
+            selectedID: selectedObjectID,
+            objectsInteractive: objectKind != nil,
+            objectsHidden: tool == EditorTool.crop || tool == EditorTool.transform,
+            brushActive: tool == EditorTool.brush,
+            brush: brush,
+            onSelect: { id in
+                selectedObjectID = id
+            },
+            onObjectChange: { object, label in
+                vm.updateObject(id: object.id) { current in
+                    current = object
+                }
+                vm.commitPendingObjects(label: label)
+            },
+            onStroke: { stroke in
+                vm.addStroke(stroke)
+            })
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
                 Color(white: 0.09)
-                CanvasView(image: vm.displayImage, zoomEnabled: tool != .crop)
-                if tool == .crop, let size = vm.displayImage?.size {
+                canvas
+                if tool == EditorTool.crop, let size = vm.displayImage?.size {
                     CropOverlay(session: crop, imageSize: size)
                 }
                 if vm.isLoading {
@@ -104,25 +235,7 @@ struct EditorView: View {
                         .padding()
                 }
             }
-            if tool == .adjust {
-                AdjustPanel(vm: vm) {
-                    tool = .none
-                }
-            } else if tool == .effects {
-                EffectsPanel(vm: vm) {
-                    tool = .none
-                }
-            } else if tool == .distort {
-                DistortPanel(vm: vm) {
-                    tool = .none
-                }
-            } else if tool == .crop {
-                CropPanel(vm: vm, session: crop) {
-                    tool = .none
-                }
-            } else {
-                bottomBar
-            }
+            bottomPanel
         }
         .navigationTitle(vm.projectName)
         .navigationBarTitleDisplayMode(.inline)
@@ -145,6 +258,7 @@ struct EditorView: View {
                 .accessibilityLabel(Text(L("Ulangi")))
 
                 Button {
+                    vm.flushPendingObjects()
                     showHistory = true
                 } label: {
                     Image(systemName: "clock.arrow.circlepath")
@@ -152,6 +266,7 @@ struct EditorView: View {
                 .accessibilityLabel(Text(L("Riwayat")))
 
                 Button {
+                    vm.flushPendingObjects()
                     showExport = true
                 } label: {
                     Image(systemName: "square.and.arrow.up")
@@ -163,7 +278,13 @@ struct EditorView: View {
             vm.load()
         }
         .onDisappear {
+            vm.flushPendingObjects()
             vm.saveNow()
+        }
+        .onChange(of: vm.displayObjects) { objects in
+            if let id = selectedObjectID, !objects.contains(where: { $0.id == id }) {
+                selectedObjectID = nil
+            }
         }
         .sheet(isPresented: $showHistory) {
             HistorySheet(vm: vm)

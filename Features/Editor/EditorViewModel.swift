@@ -38,11 +38,15 @@ final class EditorViewModel: ObservableObject {
     @Published var historyEntries: [HistoryEntry] = []
     @Published var historyIndex = 0
     @Published var isExporting = false
+    /// Objek mengambang yang ditampilkan di atas kanvas (teks, balon, stiker).
+    @Published var displayObjects: [CanvasObject] = []
 
     private(set) var doc: ProjectDocument?
     private var history = HistoryStack(initial: EditState(), label: "Foto asli")
     private var base: CIImage?
     private var pending: EditStep?
+    private var pendingObjects: [CanvasObject]?
+    private var objectCommitWork: DispatchWorkItem?
     private let renderQueue = DispatchQueue(label: "app.fotoku.render", qos: .userInitiated)
     private let tokens = TokenCounter()
     private var saveWork: DispatchWorkItem?
@@ -70,9 +74,11 @@ final class EditorViewModel: ObservableObject {
                 loaded = d
                 baseImage = CIImage(cgImage: cg)
             }
+            let loadedDoc = loaded
+            let loadedBase = baseImage
             DispatchQueue.main.async {
                 guard let self = self else { return }
-                guard let d = loaded, let b = baseImage else {
+                guard let d = loadedDoc, let b = loadedBase else {
                     self.loadFailed = true
                     self.isLoading = false
                     return
@@ -82,6 +88,7 @@ final class EditorViewModel: ObservableObject {
                 self.projectName = d.name
                 self.history = HistoryStack(initial: d.state, label: L("Foto asli"))
                 self.isLoading = false
+                self.syncObjects()
                 self.syncHistoryInfo()
                 self.requestRender()
             }
@@ -98,11 +105,42 @@ final class EditorViewModel: ObservableObject {
     }
 
     func commit(_ step: EditStep, label: String) {
+        flushPendingObjects()
         var s = history.current
+        // Langkah geometri mengubah bingkai, jadi objek dan coretan yang masih mengambang
+        // ditempelkan ke gambar lebih dulu (dalam satu tahap riwayat yang sama).
+        if step.isGeometric {
+            s = EditorViewModel.bakingLive(in: s)
+        }
         s.steps.append(step)
         history.push(s, label: label)
         pending = nil
         didChangeState()
+    }
+
+    /// Menempelkan coretan lalu objek mengambang menjadi langkah biasa.
+    static func bakingLive(in state: EditState) -> EditState {
+        var s = state
+        if !s.livePaint.isEmpty {
+            s.steps.append(EditStep.painting(s.livePaint))
+            s.livePaint = []
+        }
+        if !s.liveObjects.isEmpty {
+            s.steps.append(EditStep.baking(s.liveObjects))
+            s.liveObjects = []
+        }
+        return s
+    }
+
+    var hasLiveItems: Bool {
+        return !history.current.liveObjects.isEmpty || !history.current.livePaint.isEmpty
+    }
+
+    /// "Terapkan ke gambar": objek dan coretan menjadi bagian foto (masih bisa di-undo).
+    func applyLiveToImage() {
+        flushPendingObjects()
+        if !hasLiveItems { return }
+        commitState(EditorViewModel.bakingLive(in: history.current), label: L("Terapkan ke gambar"))
     }
 
     func commitState(_ newState: EditState, label: String) {
@@ -112,27 +150,167 @@ final class EditorViewModel: ObservableObject {
     }
 
     func undo() {
+        flushPendingObjects()
         if history.undo() != nil { pending = nil; didChangeState() }
     }
 
     func redo() {
+        flushPendingObjects()
         if history.redo() != nil { pending = nil; didChangeState() }
     }
 
     func jump(to index: Int) {
+        flushPendingObjects()
         if history.jump(to: index) != nil { pending = nil; didChangeState() }
     }
 
     /// Kembali ke foto asli. Masih bisa di-undo.
     func resetAll() {
+        flushPendingObjects()
         if history.current.isEmpty { return }
         commitState(EditState(), label: L("Reset"))
     }
 
     private func didChangeState() {
+        pendingObjects = nil
+        syncObjects()
         syncHistoryInfo()
         requestRender()
         scheduleSave()
+    }
+
+    // MARK: Objek mengambang (teks, balon, stiker)
+
+    private func syncObjects() {
+        displayObjects = pendingObjects ?? history.current.liveObjects
+    }
+
+    func object(withID id: UUID) -> CanvasObject? {
+        return displayObjects.first(where: { $0.id == id })
+    }
+
+    /// Mengubah objek tanpa mencatat riwayat (dipakai saat slider digeser).
+    /// Panggil `commitPendingObjects` setelah selesai.
+    func updateObject(id: UUID, _ change: (inout CanvasObject) -> Void) {
+        var list = displayObjects
+        guard let i = list.firstIndex(where: { $0.id == id }) else { return }
+        change(&list[i])
+        pendingObjects = list
+        syncObjects()
+    }
+
+    /// Mencatat perubahan objek yang tertunda setelah jeda singkat. Dipakai untuk pemilih warna,
+    /// yang terus mengirim perubahan dan tidak punya penanda "selesai".
+    func commitPendingObjectsSoon(label: String) {
+        objectCommitWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            self?.commitPendingObjects(label: label)
+        }
+        objectCommitWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7, execute: work)
+    }
+
+    /// Mencatat perubahan objek yang tertunda sebagai satu tahap riwayat.
+    func commitPendingObjects(label: String) {
+        objectCommitWork?.cancel()
+        objectCommitWork = nil
+        guard let objects = pendingObjects else { return }
+        pendingObjects = nil
+        var s = history.current
+        if s.liveObjects == objects {
+            syncObjects()
+            return
+        }
+        s.liveObjects = objects
+        commitState(s, label: label)
+    }
+
+    /// Perubahan tertunda yang belum dicatat dicatat sekarang (mis. saat panel ditutup).
+    func flushPendingObjects() {
+        commitPendingObjects(label: L("Ubah objek"))
+    }
+
+    func commitObjects(_ objects: [CanvasObject], label: String) {
+        pendingObjects = nil
+        var s = history.current
+        s.liveObjects = objects
+        commitState(s, label: label)
+    }
+
+    func addObject(_ object: CanvasObject, label: String) {
+        flushPendingObjects()
+        var list = history.current.liveObjects
+        list.append(object)
+        commitObjects(list, label: label)
+    }
+
+    func deleteObject(id: UUID) {
+        flushPendingObjects()
+        let list = history.current.liveObjects.filter { $0.id != id }
+        commitObjects(list, label: L("Hapus objek"))
+    }
+
+    /// Menggandakan objek; mengembalikan id salinan.
+    func duplicateObject(id: UUID) -> UUID? {
+        flushPendingObjects()
+        var list = history.current.liveObjects
+        guard let source = list.first(where: { $0.id == id }) else { return nil }
+        var copy = source
+        copy.id = UUID()
+        copy.cx = min(1.0, source.cx + 0.05)
+        copy.cy = min(1.0, source.cy + 0.05)
+        list.append(copy)
+        commitObjects(list, label: L("Gandakan objek"))
+        return copy.id
+    }
+
+    func moveObjectToFront(id: UUID) {
+        flushPendingObjects()
+        var list = history.current.liveObjects
+        guard let i = list.firstIndex(where: { $0.id == id }) else { return }
+        if i == list.count - 1 { return }
+        let item = list.remove(at: i)
+        list.append(item)
+        commitObjects(list, label: L("Ke depan"))
+    }
+
+    func moveObjectToBack(id: UUID) {
+        flushPendingObjects()
+        var list = history.current.liveObjects
+        guard let i = list.firstIndex(where: { $0.id == id }) else { return }
+        if i == 0 { return }
+        let item = list.remove(at: i)
+        list.insert(item, at: 0)
+        commitObjects(list, label: L("Ke belakang"))
+    }
+
+    // MARK: Coretan kuas
+
+    func addStroke(_ stroke: StrokeSpec) {
+        flushPendingObjects()
+        var s = history.current
+        s.livePaint.append(stroke)
+        commitState(s, label: L("Kuas"))
+    }
+
+    func clearLivePaint() {
+        flushPendingObjects()
+        if history.current.livePaint.isEmpty { return }
+        var s = history.current
+        s.livePaint = []
+        commitState(s, label: L("Hapus coretan"))
+    }
+
+    // MARK: Ukuran
+
+    /// Perkiraan ukuran hasil akhir (piksel) pada resolusi penuh.
+    var fullResolutionSize: CGSize {
+        guard let image = displayImage, let d = doc, let b = base else { return CGSize.zero }
+        let baseWidth = b.extent.width
+        if baseWidth < 1 { return CGSize.zero }
+        let factor = CGFloat(d.pixelWidth) / baseWidth
+        return CGSize(width: (image.size.width * factor).rounded(),
+                      height: (image.size.height * factor).rounded())
     }
 
     // MARK: Pratinjau sementara (slider)
@@ -221,7 +399,7 @@ final class EditorViewModel: ObservableObject {
         let text: String? = watermark ? L("Dibuat dengan FotoKu") : nil
         isExporting = true
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            var result: Result<URL, Error>
+            let result: Result<URL, Error>
             do {
                 let data = try Exporter.exportData(doc: snapshot, store: store, format: format, watermark: text)
                 let url = try Exporter.writeTemporaryFile(data, baseName: snapshot.name, ext: format.fileExtension)

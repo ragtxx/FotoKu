@@ -22,15 +22,24 @@ struct RGBAColor: Codable, Equatable, Hashable {
         var blue: CGFloat = 0
         var alpha: CGFloat = 0
         if color.getRed(&red, green: &green, blue: &blue, alpha: &alpha) {
-            self.init(r: Double(red), g: Double(green), b: Double(blue), a: Double(alpha))
+            // Warna dari pemilih warna bisa sedikit di luar 0...1 (ruang warna luas): dipotong.
+            self.init(r: RGBAColor.clamp01(Double(red)),
+                      g: RGBAColor.clamp01(Double(green)),
+                      b: RGBAColor.clamp01(Double(blue)),
+                      a: RGBAColor.clamp01(Double(alpha)))
         } else {
             var white: CGFloat = 0
             if color.getWhite(&white, alpha: &alpha) {
-                self.init(r: Double(white), g: Double(white), b: Double(white), a: Double(alpha))
+                let w = RGBAColor.clamp01(Double(white))
+                self.init(r: w, g: w, b: w, a: RGBAColor.clamp01(Double(alpha)))
             } else {
                 self.init(r: 0, g: 0, b: 0, a: 1)
             }
         }
+    }
+
+    static func clamp01(_ v: Double) -> Double {
+        return min(max(v, 0.0), 1.0)
     }
 
     init(swiftUI color: Color) {

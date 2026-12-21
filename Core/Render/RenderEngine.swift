@@ -54,20 +54,44 @@ final class RenderEngine {
             if let p = step.distort {
                 out = DistortPipeline.apply(p, to: img)
             }
-        case .paint, .bake:
-            break
+        case .paint:
+            if let strokes = step.paint {
+                out = PaintRenderer.apply(strokes, to: img)
+            }
+        case .bake:
+            if let objects = step.objects {
+                out = ObjectRenderer.composite(objects, over: img)
+            }
         }
         return out.fkNormalized()
     }
 
     /// Menerapkan semua langkah tersimpan, plus langkah `pending` (pratinjau sementara).
-    func render(base: CIImage, state: EditState, pending: EditStep?, assets: AssetResolver?) -> CIImage {
+    ///
+    /// Coretan yang masih "mengambang" (`livePaint`) selalu ikut digambar. Objek yang masih
+    /// mengambang (`liveObjects`) hanya ikut bila `includeLiveObjects` true (ekspor); pada
+    /// pratinjau, objek digambar sebagai lapisan terpisah di atas kanvas agar mudah digeser.
+    func render(base: CIImage, state: EditState, pending: EditStep?, assets: AssetResolver?,
+                includeLiveObjects: Bool = false) -> CIImage {
         var img = base.fkNormalized()
         for step in state.steps {
             img = applyStep(step, to: img, assets: assets)
         }
+        var paintApplied = false
         if let p = pending {
+            // Langkah geometri mengubah bingkai: coretan yang mengambang ikut "ditempel" lebih dulu,
+            // sama seperti yang terjadi saat langkah itu disimpan.
+            if p.isGeometric && !state.livePaint.isEmpty {
+                img = PaintRenderer.apply(state.livePaint, to: img).fkNormalized()
+                paintApplied = true
+            }
             img = applyStep(p, to: img, assets: assets)
+        }
+        if !paintApplied && !state.livePaint.isEmpty {
+            img = PaintRenderer.apply(state.livePaint, to: img).fkNormalized()
+        }
+        if includeLiveObjects && !state.liveObjects.isEmpty {
+            img = ObjectRenderer.composite(state.liveObjects, over: img).fkNormalized()
         }
         return img
     }

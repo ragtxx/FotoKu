@@ -2,24 +2,33 @@ import SwiftUI
 import UIKit
 
 /// Kanvas UIKit: menampilkan gambar dengan zoom (cubit) dan geser. Ketuk dua kali untuk zoom.
+/// Di atas gambar ada dua lapisan: objek (teks, balon, stiker) dan penerima coretan kuas.
 final class ZoomCanvas: UIScrollView, UIScrollViewDelegate {
     let imageView = UIImageView()
+    let overlay = ObjectOverlayView(frame: CGRect.zero)
+    let paintInput = PaintInputView(frame: CGRect.zero)
     private var lastImageSize = CGSize.zero
     private var lastBoundsSize = CGSize.zero
     private var doubleTapRecognizer: UITapGestureRecognizer?
 
-    /// Matikan zoom dan geser (mis. saat alat potong aktif).
+    /// Matikan zoom dan geser (mis. saat alat potong atau objek aktif).
     var zoomEnabled = true {
         didSet {
             if zoomEnabled == oldValue { return }
-            isScrollEnabled = zoomEnabled
-            pinchGestureRecognizer?.isEnabled = zoomEnabled
-            doubleTapRecognizer?.isEnabled = zoomEnabled
+            applyInteractionState()
             if !zoomEnabled {
                 setZoomScale(1, animated: false)
                 contentOffset = CGPoint.zero
                 centerContent()
             }
+        }
+    }
+
+    /// Mode kuas: satu jari menggambar, dua jari menggeser dan mencubit.
+    var brushMode = false {
+        didSet {
+            if brushMode == oldValue { return }
+            applyInteractionState()
         }
     }
 
@@ -34,8 +43,13 @@ final class ZoomCanvas: UIScrollView, UIScrollViewDelegate {
         contentInsetAdjustmentBehavior = .never
         backgroundColor = UIColor.clear
         imageView.contentMode = .scaleToFill
-        imageView.isUserInteractionEnabled = false
+        imageView.isUserInteractionEnabled = true
         addSubview(imageView)
+
+        overlay.frame = imageView.bounds
+        imageView.addSubview(overlay)
+        paintInput.frame = imageView.bounds
+        imageView.addSubview(paintInput)
 
         let doubleTap = UITapGestureRecognizer(target: self, action: #selector(handleDoubleTap(_:)))
         doubleTap.numberOfTapsRequired = 2
@@ -47,15 +61,29 @@ final class ZoomCanvas: UIScrollView, UIScrollViewDelegate {
         fatalError("init(coder:) has not been implemented")
     }
 
+    private func applyInteractionState() {
+        isScrollEnabled = zoomEnabled
+        pinchGestureRecognizer?.isEnabled = zoomEnabled
+        doubleTapRecognizer?.isEnabled = zoomEnabled && !brushMode
+        panGestureRecognizer.minimumNumberOfTouches = brushMode ? 2 : 1
+        delaysContentTouches = !brushMode
+        paintInput.isUserInteractionEnabled = brushMode
+    }
+
     func setImage(_ image: UIImage?) {
         guard let image = image else {
             imageView.image = nil
             return
         }
+        let changed = imageView.image !== image
         imageView.image = image
+        overlay.canvasPixelWidth = image.size.width
         if image.size != lastImageSize {
             lastImageSize = image.size
             refit()
+        }
+        if changed {
+            paintInput.imageDidChange()
         }
     }
 
@@ -84,6 +112,8 @@ final class ZoomCanvas: UIScrollView, UIScrollViewDelegate {
         if size == CGSize.zero { return }
         zoomScale = 1
         imageView.frame = CGRect(origin: CGPoint.zero, size: size)
+        overlay.frame = imageView.bounds
+        paintInput.frame = imageView.bounds
         contentSize = size
         centerContent()
     }
@@ -123,12 +153,39 @@ struct CanvasView: UIViewRepresentable {
     let image: UIImage?
     var zoomEnabled: Bool = true
 
+    /// Objek mengambang (teks, balon, stiker) dan pilihan saat ini.
+    var objects: [CanvasObject] = []
+    var selectedID: UUID? = nil
+    /// Objek bisa disentuh (alat teks/balon/stiker aktif).
+    var objectsInteractive: Bool = false
+    /// Sembunyikan objek (mis. saat panel potong terbuka dan bingkai gambar berubah).
+    var objectsHidden: Bool = false
+
+    var brushActive: Bool = false
+    var brush: BrushSettings = BrushSettings()
+
+    var onSelect: ((UUID?) -> Void)? = nil
+    var onObjectChange: ((CanvasObject, String) -> Void)? = nil
+    var onStroke: ((StrokeSpec) -> Void)? = nil
+
     func makeUIView(context: Context) -> ZoomCanvas {
         return ZoomCanvas(frame: CGRect.zero)
     }
 
     func updateUIView(_ uiView: ZoomCanvas, context: Context) {
         uiView.zoomEnabled = zoomEnabled
+        uiView.brushMode = brushActive
         uiView.setImage(image)
+
+        let overlay = uiView.overlay
+        overlay.isHidden = objectsHidden
+        overlay.interactive = objectsInteractive && !objectsHidden
+        overlay.onSelect = onSelect
+        overlay.onChange = onObjectChange
+        overlay.update(objects: objects, selectedID: selectedID)
+
+        let paint = uiView.paintInput
+        paint.brush = brush
+        paint.onStroke = onStroke
     }
 }

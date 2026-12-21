@@ -17,7 +17,8 @@ enum Exporter {
             throw ExportError.cannotLoad
         }
         let assets = store.assetResolver(for: doc.id)
-        return RenderEngine.shared.render(base: base, state: doc.state, pending: nil, assets: assets)
+        return RenderEngine.shared.render(base: base, state: doc.state, pending: nil, assets: assets,
+                                          includeLiveObjects: true)
     }
 
     /// Menghasilkan data berkas (JPEG atau PNG). `watermark` = teks "Dibuat dengan ..." (boleh nil).
