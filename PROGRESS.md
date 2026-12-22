@@ -1,6 +1,6 @@
 # PROGRESS — FotoKu (editor foto ala PicSay Pro untuk iPhone)
 
-Terakhir diperbarui: 2026-12-21 (WIB)
+Terakhir diperbarui: 2026-12-23 (WIB)
 
 ## Posisi sekarang
 - **Fase 1 — kerangka hijau**: kode, workflow, dan paket ZIP siap (cabang `main`, commit `22b3f18`), tetapi **belum pernah dibangun di CI** karena GitHub belum tersambung ke sesi Claude.
@@ -10,8 +10,9 @@ Terakhir diperbarui: 2026-12-21 (WIB)
   - 3d (draf, commit berikutnya): teks (font, ukuran, jarak baris, rata, isi, garis tepi, bayangan, opasitas, frasa siap pakai, tanda tangan, stempel tanggal/jam), balon kata (4 gaya, bulat/persegi, ekor yang digeser di kanvas), 68 stiker vektor orisinal dalam 9 kategori + 72 emoji, objek dengan gestur (geser, cubit, putar, tuas pojok, ke depan/belakang, gandakan, hapus, terapkan ke gambar), kuas warna/abu-abu/penghapus (ukuran, kekerasan, opasitas, tekanan), panel "Ubah" (putar bebas, ubah ukuran lebar×tinggi, perluas tepi), putar 90°/180°, cermin, riwayat, reset.
   - Terjemahan: 330 kunci, semuanya punya padanan Inggris (`python3 Tools/build_strings.py --check`).
   - Tes unit baru: CropMath, stiker (≥60, ≥6 kategori, id unik, semua tergambar), renderer teks/balon/objek, kuas, penempelan item mengambang.
+- **Panduan install**: `INSTALL.md` sudah ditulis (2026-12-22) setelah dicek ke situs resmi Sideloadly, AltStore, SideStore, dan Apple (Mode Pengembang). Tautan repo/Release di dalamnya masih umum karena nama akun GitHub belum diketahui; diisi saat Fase 6.
 - Aturan: Fase 2 dan 3 **tidak di-push** sebelum Fase 1 hijau di CI (prompt: "Jangan lanjut sebelum CI hijau").
-- **Penghalang tunggal**: GitHub belum tersambung ke sesi. `list_repos` selalu menjawab "no GitHub account linked" (dicek 2026-12-11, 12-12, 12-13, 12-14, 12-15, 12-16, 12-18, 12-19, 12-20, 12-21). Panduan klik-demi-klik sudah dikirim berulang kali (terakhir 2026-12-20). Pengguna mengirim ulang prompt yang sama (12-12 s.d. 12-21, ≥10 kali) tanpa isi baru dan belum pernah memastikan akun/repo/koneksi dibuat.
+- **Penghalang tunggal**: GitHub belum tersambung ke sesi. `list_repos` selalu menjawab "no GitHub account linked" (dicek 2026-12-11, 12-12, 12-13, 12-14, 12-15, 12-16, 12-18, 12-19, 12-20, 12-21, 12-22, 12-23). Panduan klik-demi-klik sudah dikirim berulang kali (terakhir 2026-12-20). Pengguna mengirim ulang prompt yang sama (12-12 s.d. 12-23, ≥12 kali) tanpa isi baru dan belum pernah memastikan akun/repo/koneksi dibuat.
 - Langkah berikutnya: (1) bila GitHub tersambung → `add_repo` (FotoKu, akses push), dorong `main`, tunggu CI hijau, baca log, perbaiki; (2) gabungkan `fase-2`, lalu `fase-3` per kelompok fitur; (3) Fase 4 (mask, cutout, retouch, transformasi/warna lanjut, data foto, font kustom, pengaturan), Fase 5, Fase 6.
 
 ## Jawaban pengguna (Langkah 0)
@@ -52,9 +53,9 @@ Terakhir diperbarui: 2026-12-21 (WIB)
 - [ ] Fase 6 — rilis, README.md, INSTALL.md
 
 ## Pemeriksaan tanpa kompiler (karena CI belum bisa dipakai)
-- `Tools/check_swift.py` (di luar repo; keseimbangan kurung, tipe ganda, kunci `L()` tanpa terjemahan): 55 berkas Swift, 0 masalah (2026-12-21).
+- `Tools/check_swift.py` (di luar repo; keseimbangan kurung, tipe ganda, kunci `L()` tanpa terjemahan): 57 berkas Swift, 0 masalah (2026-12-22).
 - `python3 Tools/build_strings.py --check`: 330 kunci, 0 tanpa terjemahan.
-- Ulasan subagen independen (membaca kode seperti kompiler): Fase 1–2 selesai (1 LIKELY dan 3 UNSURE; sebagian diperbaiki). Ulasan berkas Fase 3 terhenti oleh batas pemakaian akun (2026-12-20) dan diulang.
+- Ulasan subagen independen (membaca kode seperti kompiler): Fase 1–2 selesai (1 LIKELY dan 3 UNSURE; sebagian diperbaiki). Ulasan berkas Fase 3 oleh subagen gagal tiga putaran (2026-12-20, 12-21, 12-22) karena batas pemakaian 5 jam akun gratis; tidak ada temuan yang berhasil dilaporkan. Pengganti: pemeriksaan ulang sendiri pada titik paling berisiko.
 
 ## Masalah terbuka
 1. GitHub belum tersambung (lihat Posisi sekarang).
