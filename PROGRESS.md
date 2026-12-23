@@ -1,6 +1,6 @@
 # PROGRESS — FotoKu (editor foto ala PicSay Pro untuk iPhone)
 
-Terakhir diperbarui: 2026-12-23 (WIB)
+Terakhir diperbarui: 2026-12-23 12:10 (WIB)
 
 ## Posisi sekarang
 - **Fase 1 — kerangka hijau**: kode, workflow, dan paket ZIP siap (cabang `main`, commit `22b3f18`), tetapi **belum pernah dibangun di CI** karena GitHub belum tersambung ke sesi Claude.
@@ -56,6 +56,7 @@ Terakhir diperbarui: 2026-12-23 (WIB)
 - `Tools/check_swift.py` (di luar repo; keseimbangan kurung, tipe ganda, kunci `L()` tanpa terjemahan): 57 berkas Swift, 0 masalah (2026-12-22).
 - `python3 Tools/build_strings.py --check`: 330 kunci, 0 tanpa terjemahan.
 - Ulasan subagen independen (membaca kode seperti kompiler): Fase 1–2 selesai (1 LIKELY dan 3 UNSURE; sebagian diperbaiki). Ulasan berkas Fase 3 oleh subagen gagal tiga putaran (2026-12-20, 12-21, 12-22) karena batas pemakaian 5 jam akun gratis; tidak ada temuan yang berhasil dilaporkan. Pengganti: pemeriksaan ulang sendiri pada titik paling berisiko.
+- **Pemeriksaan ulang sendiri (2026-12-23)**: dibaca baris demi baris seperti kompiler: ObjectEditorView, PanelComponents, ObjectOverlay, CanvasView, PaintInput, EditorView, ObjectsPanel, BrushPanel, TransformPanel, EditorViewModel, ObjectRenderer, TextRenderer, BubbleRenderer, PaintRenderer, RenderEngine, Exporter. Hasil: tidak ada kesalahan kompilasi yang terlihat; dua perbaikan kecil (tombol "Selesai" untuk papan angka di panel Ubah Ukuran; salinan `let` sebelum thread latar di `saveNow`). Skrip tambahan `check_pen_calls.py` (di luar repo) memeriksa 494 panggilan StickerPen/StickerPath (nama dan jumlah argumen): 0 masalah; 68 stiker, 68 fungsi gambar, semua nama punya terjemahan Inggris. Belum diperiksa baris demi baris: StickerDrawingsA/B/C isi gambar, Tests Fase 3. Semua ini tetap tanpa kompiler; CI nanti yang menentukan.
 
 ## Masalah terbuka
 1. GitHub belum tersambung (lihat Posisi sekarang).
