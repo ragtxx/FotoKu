@@ -371,12 +371,13 @@ final class EditorViewModel: ObservableObject {
         d.state = history.current
         d.name = projectName
         doc = d
+        let snapshot = d
         let store = self.store
         let thumbSource = displayImage?.cgImage
         DispatchQueue.global(qos: .utility).async {
-            try? store.save(d)
+            try? store.save(snapshot)
             if let cg = thumbSource {
-                store.writeThumbnail(cgImage: cg, id: d.id)
+                store.writeThumbnail(cgImage: cg, id: snapshot.id)
             }
         }
     }

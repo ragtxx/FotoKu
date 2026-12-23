@@ -19,6 +19,7 @@ struct TransformPanel: View {
     @State private var newHeight = 0
     @State private var lockAspect = true
     @State private var loaded = false
+    @FocusState private var sizeFocused: Bool
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     private static let maxSide = 16000
@@ -248,6 +249,7 @@ struct TransformPanel: View {
                 TextField("0", text: widthBinding)
                     .keyboardType(.numberPad)
                     .textFieldStyle(.roundedBorder)
+                    .focused($sizeFocused)
                     .frame(maxWidth: 110)
                 Image(systemName: lockAspect ? "lock.fill" : "lock.open")
                     .onTapGesture {
@@ -259,6 +261,7 @@ struct TransformPanel: View {
                 TextField("0", text: heightBinding)
                     .keyboardType(.numberPad)
                     .textFieldStyle(.roundedBorder)
+                    .focused($sizeFocused)
                     .frame(maxWidth: 110)
                 Text("px").font(.footnote).foregroundStyle(Color.secondary)
             }
@@ -267,8 +270,12 @@ struct TransformPanel: View {
                 HStack(spacing: 8) {
                     ForEach([25.0, 50.0, 75.0, 100.0, 150.0, 200.0], id: \.self) { percent in
                         ChipButton(title: String(format: "%.0f%%", percent)) {
+                            sizeFocused = false
                             setPercent(percent)
                         }
+                    }
+                    ChipButton(title: L("Selesai"), icon: "keyboard.chevron.compact.down") {
+                        sizeFocused = false
                     }
                 }
                 .padding(.horizontal, 12)
