@@ -13,6 +13,10 @@ on:
         description: "Opsional. Isi nomor versi (contoh: v0.1.0) untuk membuat GitHub Release. Kosongkan untuk build biasa."
         required: false
         default: ""
+      runner:
+        description: "Opsional. Label runner macOS. Kosongkan untuk bawaan (macos-26-intel). Contoh lain: macos-26 (arm64)."
+        required: false
+        default: ""
 
 concurrency:
   group: build-ipa-${{ github.ref }}
@@ -29,7 +33,10 @@ env:
 jobs:
   build-ipa:
     name: Build IPA (tanpa tanda tangan)
-    runs-on: macos-26
+    # macos-26-intel = runner Intel standar (gratis untuk repo publik, label resmi GitHub). IPA tetap arm64
+    # karena target iphoneos. Runner arm64 (macos-26) sempat kehabisan kapasitas: pekerjaan antre 15 menit
+    # lalu dibatalkan ("not acquired by Runner of type hosted"). Bisa diganti lewat Run workflow > runner.
+    runs-on: ${{ github.event.inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 45
     steps:
       - name: Ambil kode
