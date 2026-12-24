@@ -1,15 +1,15 @@
 # PROGRESS — FotoKu (editor foto ala PicSay Pro untuk iPhone)
 
-Terakhir diperbarui: 2026-12-24 08:55 (WIB)
+Terakhir diperbarui: 2026-12-24 14:30 (WIB)
 
 ## Posisi sekarang
 - **GitHub tersambung** sejak 2026-12-23 21:29 WIB (pengguna menjawab "sudah"). Repo publik: https://github.com/ragtxx/FotoKu (akun `ragtxx`). Remote lokal `origin` = `https://github.com/ragtxx/fotoku` (nama huruf kecil, dialihkan GitHub).
 - **Fase 1 — HIJAU** (2026-12-24): run https://github.com/ragtxx/FotoKu/actions/runs/51481980054. IPA lolos validasi (ID `app.fotoku.editor`, versi 0.1.0, MinimumOSVersion 16.0, biner arm64). Rilis pra-rilis `latest`: https://github.com/ragtxx/FotoKu/releases/tag/latest (FotoKu.ipa, 313 KB).
 - **Fase 2 — HIJAU** (cabang `fase-2`): run https://github.com/ragtxx/FotoKu/actions/runs/51483462303. Build IPA sukses; tes unit di simulator: 35 tes, 0 gagal; artifact tangkapan layar ada (belum bisa saya lihat sendiri: unduhan artifact diblokir proxy sesi).
-- **Fase 3 — alat Tahap 1**: kode lengkap di cabang `fase-3` (efek 41, distorsi, potong/luruskan, teks, balon, 68 stiker + emoji, objek dengan gestur, kuas, ubah ukuran/putar bebas/perluas tepi, riwayat). Sedang dikirim ke CI (lihat Tautan run CI).
+- **Fase 3 — HIJAU** (cabang `fase-3`, lalu digabung ke `main`): run https://github.com/ragtxx/FotoKu/actions/runs/51486336861 (IPA sukses, **81 tes unit, 0 gagal**, kompilasi pertama semua kode Fase 3 langsung lolos). Isi: efek 41, distorsi, potong/luruskan, teks, balon, 68 stiker + emoji, objek dengan gestur, kuas, ubah ukuran/putar bebas/perluas tepi, riwayat, ekspor. Run `main` setelah penggabungan: https://github.com/ragtxx/FotoKu/actions/runs/51489102833 (IPA + simulator keduanya hijau). Rilis `latest` = "Build terbaru (nomor 7)", FotoKu.ipa ±1 MB.
 - **Masalah CI yang sudah dipecahkan**: runner arm64 `macos-26` dibatalkan GitHub karena kapasitas ("The job was not acquired by Runner of type hosted", 2 kali, masing-masing 15 menit). Pindah ke `macos-26-intel` (label resmi, gratis untuk repo publik). Di runner Intel `brew install xcodegen` dikompilasi dari sumber (>25 menit), jadi XcodeGen diunduh dari rilis resmi lewat `Tools/install_xcodegen.sh` (Homebrew hanya cadangan).
-- **Panduan install**: `INSTALL.md` ditulis 2026-12-22 setelah dicek ke situs resmi; tautan repo/Release masih perlu diisi dan dicek ulang di Fase 6.
-- Langkah berikutnya: Fase 3 hijau → gabung ke `main` (Release `latest` berisi aplikasi lengkap) → Fase 4 (mask, cutout, retouch, transformasi/warna lanjut, data foto, font kustom, pengaturan) → Fase 5 → Fase 6.
+- **Panduan install**: `INSTALL.md` ditulis 2026-12-22 setelah dicek ke situs resmi; tautan repo/Release nyata sudah diisi (2026-12-24); dicek ulang lagi di Fase 6.
+- Langkah berikutnya: **Fase 4** (urutan: seleksi/mask → cutout → retouch → transformasi lanjut → warna lanjut → data foto → font kustom → pengaturan; satu push per kelompok) → Fase 5 → Fase 6.
 
 ## Jawaban pengguna (Langkah 0)
 | Kolom | Jawaban |
@@ -43,8 +43,8 @@ Terakhir diperbarui: 2026-12-24 08:55 (WIB)
 - [x] Langkah 0 — cek lingkungan dan tanya pengguna
 - [x] Fase 1 — kerangka hijau (run 51481980054; IPA tervalidasi)
 - [x] Fase 2 — inti editor (run 51483462303; 35 tes unit lolos)
-- [ ] Fase 3 — alat Tahap 1 (kode ada, menunggu CI hijau)
-- [ ] Fase 4 — alat Tahap 2
+- [x] Fase 3 — alat Tahap 1 (run 51486336861; 81 tes unit lolos)
+- [ ] Fase 4 — alat Tahap 2 (sedang dikerjakan: 4a seleksi/mask)
 - [ ] Fase 5 — poles dan uji
 - [ ] Fase 6 — rilis, README.md, INSTALL.md
 
@@ -58,7 +58,7 @@ Terakhir diperbarui: 2026-12-24 08:55 (WIB)
 1. Runner arm64 GitHub kekurangan kapasitas (kabar resmi: tambahan kapasitas Mac direncanakan Januari 2027). Selama itu pakai `macos-26-intel`; label bisa diganti lewat input `runner` pada Run workflow. Runner Intel akan dipensiunkan GitHub pada 2027, perlu dicek ulang di Fase 6.
 2. Simulator iOS di runner Intel: tes unit lolos (Fase 2); tangkapan layar belum pernah saya lihat langsung.
 3. Belum diuji di iPhone sungguhan: semua gestur, kuas dengan tekanan, performa foto 12 MP, pemasangan lewat Sideloadly.
-4. Fase 3 belum pernah dikompilasi sebelum push ini; harapkan beberapa putaran perbaikan.
+4. (Selesai) Fase 3 langsung lolos kompilasi pada push pertama.
 5. Unduhan artifact dari sesi Claude diblokir proxy (host blob.core.windows.net); pengguna melihat artifact lewat halaman run di GitHub.
 
 ## Tautan run CI
@@ -68,6 +68,8 @@ Terakhir diperbarui: 2026-12-24 08:55 (WIB)
 | 1 (main) | https://github.com/ragtxx/FotoKu/actions/runs/51477992626 | dibatalkan: `brew install xcodegen` >25 menit di runner Intel |
 | 1 (main) | https://github.com/ragtxx/FotoKu/actions/runs/51481980054 | **hijau**, IPA tervalidasi |
 | 2 (fase-2) | https://github.com/ragtxx/FotoKu/actions/runs/51483462303 | **hijau**, 35 tes lolos |
+| 3 (fase-3) | https://github.com/ragtxx/FotoKu/actions/runs/51486336861 | **hijau**, 81 tes lolos |
+| 3 (main, hasil gabung) | https://github.com/ragtxx/FotoKu/actions/runs/51489102833 | **hijau** (IPA 2m30s; simulator 18m45s), Release `latest` diperbarui |
 
 ## Catatan lingkungan kerja Claude
 - Tidak ada Mac, Xcode, atau Swift di lingkungan Claude; kode tidak bisa dikompilasi lokal. Semua kompilasi lewat GitHub Actions; log dibaca dengan `gh run view <id> --log` (GraphQL diblokir: `gh release list/view` tidak jalan, pakai `gh api repos/ragtxx/FotoKu/...`).
