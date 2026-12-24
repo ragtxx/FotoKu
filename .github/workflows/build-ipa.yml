@@ -13,6 +13,10 @@ on:
         description: "Opsional. Isi nomor versi (contoh: v0.1.0) untuk membuat GitHub Release. Kosongkan untuk build biasa."
         required: false
         default: ""
+      runner:
+        description: "Opsional. Label runner macOS. Kosongkan untuk bawaan (macos-26-intel). Contoh lain: macos-26 (arm64)."
+        required: false
+        default: ""
 
 concurrency:
   group: build-ipa-${{ github.ref }}
@@ -29,7 +33,10 @@ env:
 jobs:
   build-ipa:
     name: Build IPA (tanpa tanda tangan)
-    runs-on: macos-26
+    # macos-26-intel = runner Intel standar (gratis untuk repo publik, label resmi GitHub). IPA tetap arm64
+    # karena target iphoneos. Runner arm64 (macos-26) sempat kehabisan kapasitas: pekerjaan antre 15 menit
+    # lalu dibatalkan ("not acquired by Runner of type hosted"). Bisa diganti lewat Run workflow > runner.
+    runs-on: ${{ github.event.inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 45
     steps:
       - name: Ambil kode
@@ -43,10 +50,9 @@ jobs:
           xcrun --sdk iphoneos --show-sdk-version
           swift --version
 
+      # Unduh rilis resmi XcodeGen (cepat); Homebrew hanya cadangan. Lihat Tools/install_xcodegen.sh.
       - name: Pasang XcodeGen
-        run: |
-          brew install xcodegen
-          xcodegen --version
+        run: bash Tools/install_xcodegen.sh
 
       - name: Buat proyek Xcode (xcodegen)
         run: xcodegen generate --spec project.yml
@@ -194,16 +200,18 @@ jobs:
 
   simulator-tests:
     name: Tes unit dan tangkapan layar (simulator)
-    runs-on: macos-26
+    # Label yang sama dengan job IPA (runner arm64 sering kehabisan kapasitas).
+    runs-on: ${{ github.event.inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 60
     steps:
       - name: Ambil kode
         uses: actions/checkout@v7
 
-      - name: Pasang XcodeGen dan buat proyek
-        run: |
-          brew install xcodegen
-          xcodegen generate --spec project.yml
+      - name: Pasang XcodeGen
+        run: bash Tools/install_xcodegen.sh
+
+      - name: Buat proyek Xcode (xcodegen)
+        run: xcodegen generate --spec project.yml
 
       - name: Pilih simulator iPhone
         id: sim
