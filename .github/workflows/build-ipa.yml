@@ -50,10 +50,34 @@ jobs:
           xcrun --sdk iphoneos --show-sdk-version
           swift --version
 
+      # Di runner Intel, "brew install xcodegen" dikompilasi dari sumber (tidak ada bottle) dan makan
+      # 25 menit lebih. Maka unduh rilis resmi (biner universal) dari GitHub; bila gagal, baru Homebrew.
       - name: Pasang XcodeGen
         run: |
-          brew install xcodegen
-          xcodegen --version
+          set -uo pipefail
+          DL="$RUNNER_TEMP/xcodegen-dl"
+          rm -rf "$DL" && mkdir -p "$DL"
+          OK=0
+          for V in 2.49.1 2.49.0; do
+            echo "Mencoba XcodeGen $V dari rilis resmi..."
+            rm -rf "$DL"/*
+            if curl -fsSL --retry 3 --retry-delay 2 \
+                 "https://github.com/yonaskolb/XcodeGen/releases/download/${V}/xcodegen.zip" \
+                 -o "$DL/xcodegen.zip" && unzip -q "$DL/xcodegen.zip" -d "$DL"; then
+              XG="$(find "$DL" -type f -path '*/bin/xcodegen' | head -n 1)"
+              if [ -n "$XG" ] && chmod +x "$XG" && "$XG" --version; then
+                file "$XG" || true
+                echo "$(dirname "$XG")" >> "$GITHUB_PATH"
+                OK=1
+                break
+              fi
+            fi
+          done
+          if [ "$OK" != "1" ]; then
+            echo "Unduhan rilis tidak bisa dipakai; memakai Homebrew (bisa lama di runner Intel)."
+            HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install xcodegen
+            xcodegen --version
+          fi
 
       - name: Buat proyek Xcode (xcodegen)
         run: xcodegen generate --spec project.yml
