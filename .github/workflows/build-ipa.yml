@@ -50,34 +50,9 @@ jobs:
           xcrun --sdk iphoneos --show-sdk-version
           swift --version
 
-      # Di runner Intel, "brew install xcodegen" dikompilasi dari sumber (tidak ada bottle) dan makan
-      # 25 menit lebih. Maka unduh rilis resmi (biner universal) dari GitHub; bila gagal, baru Homebrew.
+      # Unduh rilis resmi XcodeGen (cepat); Homebrew hanya cadangan. Lihat Tools/install_xcodegen.sh.
       - name: Pasang XcodeGen
-        run: |
-          set -uo pipefail
-          DL="$RUNNER_TEMP/xcodegen-dl"
-          rm -rf "$DL" && mkdir -p "$DL"
-          OK=0
-          for V in 2.49.1 2.49.0; do
-            echo "Mencoba XcodeGen $V dari rilis resmi..."
-            rm -rf "$DL"/*
-            if curl -fsSL --retry 3 --retry-delay 2 \
-                 "https://github.com/yonaskolb/XcodeGen/releases/download/${V}/xcodegen.zip" \
-                 -o "$DL/xcodegen.zip" && unzip -q "$DL/xcodegen.zip" -d "$DL"; then
-              XG="$(find "$DL" -type f -path '*/bin/xcodegen' | head -n 1)"
-              if [ -n "$XG" ] && chmod +x "$XG" && "$XG" --version; then
-                file "$XG" || true
-                echo "$(dirname "$XG")" >> "$GITHUB_PATH"
-                OK=1
-                break
-              fi
-            fi
-          done
-          if [ "$OK" != "1" ]; then
-            echo "Unduhan rilis tidak bisa dipakai; memakai Homebrew (bisa lama di runner Intel)."
-            HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install xcodegen
-            xcodegen --version
-          fi
+        run: bash Tools/install_xcodegen.sh
 
       - name: Buat proyek Xcode (xcodegen)
         run: xcodegen generate --spec project.yml
@@ -225,16 +200,18 @@ jobs:
 
   simulator-tests:
     name: Tes unit dan tangkapan layar (simulator)
-    runs-on: macos-26
+    # Label yang sama dengan job IPA (runner arm64 sering kehabisan kapasitas).
+    runs-on: ${{ github.event.inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 60
     steps:
       - name: Ambil kode
         uses: actions/checkout@v7
 
-      - name: Pasang XcodeGen dan buat proyek
-        run: |
-          brew install xcodegen
-          xcodegen generate --spec project.yml
+      - name: Pasang XcodeGen
+        run: bash Tools/install_xcodegen.sh
+
+      - name: Buat proyek Xcode (xcodegen)
+        run: xcodegen generate --spec project.yml
 
       - name: Pilih simulator iPhone
         id: sim
