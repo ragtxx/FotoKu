@@ -26,13 +26,13 @@ Panduan ini ditulis untuk Anda yang **belum pernah** memasang aplikasi di luar A
 
 **Cara A (paling mudah): dari halaman Releases**
 
-1. Buka halaman repo FotoKu di GitHub, lalu klik **Releases** di sisi kanan halaman.
-2. Klik rilis paling atas (yang terbaru).
-3. Di bagian **Assets**, klik file yang berakhiran **.ipa** (misalnya `FotoKu.ipa`). File terunduh ke folder *Downloads*.
+1. Buka halaman repo FotoKu di GitHub: **https://github.com/ragtxx/FotoKu**, lalu klik **Releases** di sisi kanan halaman (atau langsung ke **https://github.com/ragtxx/FotoKu/releases**).
+2. Klik rilis paling atas. Build otomatis terbaru bernama **"Build terbaru (nomor ...)"** dan bertanda *Pre-release*; rilis bernomor versi (mis. `v1.0.0`) muncul di sini bila sudah dibuat.
+3. Di bagian **Assets**, klik file yang berakhiran **.ipa** (misalnya `FotoKu.ipa`). File terunduh ke folder *Downloads*. Tautan langsung ke build terbaru: **https://github.com/ragtxx/FotoKu/releases/download/latest/FotoKu.ipa**
 
 **Cara B: dari tab Actions** (bila belum ada Release)
 
-1. Di halaman repo, klik tab **Actions**.
+1. Di halaman repo (**https://github.com/ragtxx/FotoKu**), klik tab **Actions**.
 2. Klik proses (*run*) paling atas yang bertanda **centang hijau**.
 3. Gulir ke bawah sampai bagian **Artifacts**, lalu klik nama artifact IPA. Yang terunduh berupa **ZIP**.
 4. Klik kanan file ZIP itu > **Extract All...** > **Extract**. Di dalamnya ada file `.ipa`.
