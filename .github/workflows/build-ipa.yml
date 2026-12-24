@@ -13,6 +13,10 @@ on:
         description: "Opsional. Isi nomor versi (contoh: v0.1.0) untuk membuat GitHub Release. Kosongkan untuk build biasa."
         required: false
         default: ""
+      runner:
+        description: "Opsional. Label runner macOS. Kosongkan untuk bawaan (macos-26-intel). Contoh lain: macos-26 (arm64)."
+        required: false
+        default: ""
 
 concurrency:
   group: build-ipa-${{ github.ref }}
@@ -29,7 +33,10 @@ env:
 jobs:
   build-ipa:
     name: Build IPA (tanpa tanda tangan)
-    runs-on: macos-26
+    # macos-26-intel = runner Intel standar (gratis untuk repo publik, label resmi GitHub). IPA tetap arm64
+    # karena target iphoneos. Runner arm64 (macos-26) sempat kehabisan kapasitas: pekerjaan antre 15 menit
+    # lalu dibatalkan ("not acquired by Runner of type hosted"). Bisa diganti lewat Run workflow > runner.
+    runs-on: ${{ github.event.inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 45
     steps:
       - name: Ambil kode
@@ -43,10 +50,34 @@ jobs:
           xcrun --sdk iphoneos --show-sdk-version
           swift --version
 
+      # Di runner Intel, "brew install xcodegen" dikompilasi dari sumber (tidak ada bottle) dan makan
+      # 25 menit lebih. Maka unduh rilis resmi (biner universal) dari GitHub; bila gagal, baru Homebrew.
       - name: Pasang XcodeGen
         run: |
-          brew install xcodegen
-          xcodegen --version
+          set -uo pipefail
+          DL="$RUNNER_TEMP/xcodegen-dl"
+          rm -rf "$DL" && mkdir -p "$DL"
+          OK=0
+          for V in 2.49.1 2.49.0; do
+            echo "Mencoba XcodeGen $V dari rilis resmi..."
+            rm -rf "$DL"/*
+            if curl -fsSL --retry 3 --retry-delay 2 \
+                 "https://github.com/yonaskolb/XcodeGen/releases/download/${V}/xcodegen.zip" \
+                 -o "$DL/xcodegen.zip" && unzip -q "$DL/xcodegen.zip" -d "$DL"; then
+              XG="$(find "$DL" -type f -path '*/bin/xcodegen' | head -n 1)"
+              if [ -n "$XG" ] && chmod +x "$XG" && "$XG" --version; then
+                file "$XG" || true
+                echo "$(dirname "$XG")" >> "$GITHUB_PATH"
+                OK=1
+                break
+              fi
+            fi
+          done
+          if [ "$OK" != "1" ]; then
+            echo "Unduhan rilis tidak bisa dipakai; memakai Homebrew (bisa lama di runner Intel)."
+            HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install xcodegen
+            xcodegen --version
+          fi
 
       - name: Buat proyek Xcode (xcodegen)
         run: xcodegen generate --spec project.yml
