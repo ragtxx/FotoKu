@@ -117,6 +117,27 @@ struct StrokeSpec: Codable, Equatable, Identifiable {
     var points: [StrokePoint] = []
 }
 
+// MARK: - Seleksi (mask)
+
+/// Area terpilih. Gabungan area dasar (bitmap abu-abu di assets/, mis. hasil potong latar)
+/// dan coretan tambah/hapus. Putih pada mask = terpilih; efek hanya berlaku di sana.
+/// Koordinat coretan dinormalisasi terhadap bingkai gambar saat seleksi dibuat.
+struct SelectionSpec: Codable, Equatable {
+    var baseMaskID: String? = nil      // nama berkas mask di assets/ proyek
+    var strokes: [StrokeSpec] = []     // .eraser = hapus sebagian; jenis lain menambah area
+    var invert: Bool = false           // balik: yang terpilih jadi tidak terpilih, dan sebaliknya
+    var feather: Double = 0            // 0...1, kelembutan tepi
+
+    /// Seleksi tanpa isi dianggap tidak ada (efek berlaku di seluruh foto).
+    var hasContent: Bool {
+        if baseMaskID != nil { return true }
+        for stroke in strokes {
+            if stroke.kind != StrokeKind.eraser && !stroke.points.isEmpty { return true }
+        }
+        return false
+    }
+}
+
 // MARK: - Objek (teks, balon, stiker)
 
 enum ObjectType: String, Codable {
@@ -235,6 +256,8 @@ struct EditStep: Codable, Equatable, Identifiable {
     var paint: [StrokeSpec]? = nil
     var objects: [CanvasObject]? = nil
     var maskID: String? = nil
+    /// Bila ada, efek langkah ini hanya berlaku di area terpilih (warna, efek, distorsi).
+    var selection: SelectionSpec? = nil
 }
 
 extension EditStep {
@@ -305,6 +328,16 @@ extension EditStep {
         return s
     }
 
+    /// Langkah yang efeknya boleh dibatasi ke area terpilih.
+    var isMaskable: Bool {
+        switch kind {
+        case .adjust, .effect, .distort:
+            return true
+        default:
+            return false
+        }
+    }
+
     /// Langkah geometri mengubah bingkai gambar, sehingga objek yang masih mengambang
     /// harus "diterapkan" lebih dulu.
     var isGeometric: Bool {
@@ -323,8 +356,11 @@ struct EditState: Codable, Equatable {
     var steps: [EditStep] = []
     var liveObjects: [CanvasObject] = []
     var livePaint: [StrokeSpec] = []
+    /// Seleksi yang sedang aktif. Langkah warna/efek/distorsi berikutnya hanya berlaku di sana.
+    var selection: SelectionSpec? = nil
 
     var isEmpty: Bool {
-        return steps.isEmpty && liveObjects.isEmpty && livePaint.isEmpty
+        let hasSelection = selection?.hasContent ?? false
+        return steps.isEmpty && liveObjects.isEmpty && livePaint.isEmpty && !hasSelection
     }
 }

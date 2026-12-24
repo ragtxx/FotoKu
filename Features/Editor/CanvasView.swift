@@ -5,6 +5,8 @@ import UIKit
 /// Di atas gambar ada dua lapisan: objek (teks, balon, stiker) dan penerima coretan kuas.
 final class ZoomCanvas: UIScrollView, UIScrollViewDelegate {
     let imageView = UIImageView()
+    /// Lapisan merah transparan penanda area terpilih (hanya saat panel Seleksi terbuka).
+    let selectionView = UIImageView()
     let overlay = ObjectOverlayView(frame: CGRect.zero)
     let paintInput = PaintInputView(frame: CGRect.zero)
     private var lastImageSize = CGSize.zero
@@ -46,6 +48,12 @@ final class ZoomCanvas: UIScrollView, UIScrollViewDelegate {
         imageView.isUserInteractionEnabled = true
         addSubview(imageView)
 
+        selectionView.contentMode = .scaleToFill
+        selectionView.isUserInteractionEnabled = false
+        selectionView.isHidden = true
+        selectionView.frame = imageView.bounds
+        selectionView.autoresizingMask = [UIView.AutoresizingMask.flexibleWidth, UIView.AutoresizingMask.flexibleHeight]
+        imageView.addSubview(selectionView)
         overlay.frame = imageView.bounds
         imageView.addSubview(overlay)
         paintInput.frame = imageView.bounds
@@ -68,6 +76,14 @@ final class ZoomCanvas: UIScrollView, UIScrollViewDelegate {
         panGestureRecognizer.minimumNumberOfTouches = brushMode ? 2 : 1
         delaysContentTouches = !brushMode
         paintInput.isUserInteractionEnabled = brushMode
+    }
+
+    func setSelectionOverlay(_ image: UIImage?) {
+        if selectionView.image === image { return }
+        selectionView.image = image
+        selectionView.isHidden = (image == nil)
+        // Coretan sementara tidak diperlukan lagi: lapisan seleksi yang baru sudah menggantikannya.
+        paintInput.imageDidChange()
     }
 
     func setImage(_ image: UIImage?) {
@@ -112,6 +128,7 @@ final class ZoomCanvas: UIScrollView, UIScrollViewDelegate {
         if size == CGSize.zero { return }
         zoomScale = 1
         imageView.frame = CGRect(origin: CGPoint.zero, size: size)
+        selectionView.frame = imageView.bounds
         overlay.frame = imageView.bounds
         paintInput.frame = imageView.bounds
         contentSize = size
@@ -163,6 +180,8 @@ struct CanvasView: UIViewRepresentable {
 
     var brushActive: Bool = false
     var brush: BrushSettings = BrushSettings()
+    /// Lapisan seleksi (merah transparan); nil = tidak tampil.
+    var selectionOverlay: UIImage? = nil
 
     var onSelect: ((UUID?) -> Void)? = nil
     var onObjectChange: ((CanvasObject, String) -> Void)? = nil
@@ -176,6 +195,7 @@ struct CanvasView: UIViewRepresentable {
         uiView.zoomEnabled = zoomEnabled
         uiView.brushMode = brushActive
         uiView.setImage(image)
+        uiView.setSelectionOverlay(selectionOverlay)
 
         let overlay = uiView.overlay
         overlay.isHidden = objectsHidden

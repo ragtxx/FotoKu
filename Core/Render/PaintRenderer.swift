@@ -113,6 +113,24 @@ enum PaintRenderer {
         }
     }
 
+    /// Menggambar satu coretan seleksi ke konteks abu-abu (mask): putih = menambah area,
+    /// hitam = menghapus sebagian. Titik dinormalisasi (y ke bawah), sama seperti coretan kuas.
+    static func drawSelectionStroke(_ s: StrokeSpec, in ctx: CGContext, width lw: CGFloat, height lh: CGFloat,
+                                    add: Bool) {
+        if s.points.isEmpty { return }
+        let diameter = max(1.0, CGFloat(s.size) * lw)
+        let hardness = CGFloat(min(max(s.hardness, 0.0), 1.0))
+
+        var points: [CGPoint] = []
+        var pressures: [CGFloat] = []
+        for sp in s.points {
+            points.append(CGPoint(x: CGFloat(sp.x) * lw, y: (1.0 - CGFloat(sp.y)) * lh))
+            pressures.append(CGFloat(min(max(sp.p, 0.05), 1.0)))
+        }
+        stamp(ctx: ctx, points: points, pressures: pressures, diameter: diameter,
+              hardness: hardness, color: add ? UIColor.white : UIColor.black, eraser: false, opacity: 1.0)
+    }
+
     private static func stamp(ctx: CGContext, points: [CGPoint], pressures: [CGFloat], diameter: CGFloat,
                               hardness: CGFloat, color: UIColor, eraser: Bool, opacity: CGFloat) {
         ctx.saveGState()

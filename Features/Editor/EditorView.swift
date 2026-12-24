@@ -11,12 +11,14 @@ enum EditorTool: Equatable {
     case bubble
     case sticker
     case brush
+    case selection
 }
 
 /// Tombol alat pada bilah bawah.
 struct ToolButton: View {
     let icon: String
     let title: String
+    var highlighted: Bool = false
     let action: () -> Void
 
     var body: some View {
@@ -25,6 +27,7 @@ struct ToolButton: View {
                 Image(systemName: icon)
                     .font(.system(size: 22))
                     .frame(height: 26)
+                    .foregroundStyle(highlighted ? Color.accentColor : Color.primary)
                 Text(title)
                     .font(.caption2)
                     .lineLimit(1)
@@ -46,6 +49,19 @@ struct EditorView: View {
     @State private var showExport = false
     @State private var selectedObjectID: UUID? = nil
     @State private var brush = BrushSettings()
+    @State private var selectionBrush = EditorView.makeSelectionBrush()
+
+    /// Kuas awal untuk melukis seleksi: tepi agak lembut, tanpa tekanan.
+    static func makeSelectionBrush() -> BrushSettings {
+        var b = BrushSettings()
+        b.kind = StrokeKind.color
+        b.color = RGBAColor(r: 0.95, g: 0.2, b: 0.25)
+        b.size = 0.06
+        b.hardness = 0.7
+        b.opacity = 1.0
+        b.usePressure = false
+        return b
+    }
 
     init(projectID: UUID) {
         _vm = StateObject(wrappedValue: EditorViewModel(projectID: projectID))
@@ -65,7 +81,7 @@ struct EditorView: View {
     /// Zoom dan geser kanvas hanya saat alat tidak memakai sentuhan kanvas untuk hal lain.
     private var zoomAllowed: Bool {
         switch tool {
-        case .none, .adjust, .effects, .distort, .brush:
+        case .none, .adjust, .effects, .distort, .brush, .selection:
             return true
         default:
             return false
@@ -96,6 +112,9 @@ struct EditorView: View {
                 }
                 ToolButton(icon: "aspectratio", title: L("Ubah")) {
                     tool = EditorTool.transform
+                }
+                ToolButton(icon: "selection.pin.in.out", title: L("Seleksi"), highlighted: vm.hasSelection) {
+                    tool = EditorTool.selection
                 }
                 ToolButton(icon: "wand.and.stars", title: L("Efek")) {
                     tool = EditorTool.effects
@@ -185,6 +204,10 @@ struct EditorView: View {
             BrushPanel(vm: vm, brush: $brush) {
                 tool = EditorTool.none
             }
+        case .selection:
+            SelectionPanel(vm: vm, brush: $selectionBrush) {
+                tool = EditorTool.none
+            }
         case .none:
             bottomBar
         }
@@ -200,8 +223,9 @@ struct EditorView: View {
             selectedID: selectedObjectID,
             objectsInteractive: objectKind != nil,
             objectsHidden: tool == EditorTool.crop || tool == EditorTool.transform,
-            brushActive: tool == EditorTool.brush,
-            brush: brush,
+            brushActive: tool == EditorTool.brush || tool == EditorTool.selection,
+            brush: tool == EditorTool.selection ? selectionBrush : brush,
+            selectionOverlay: vm.selectionOverlay,
             onSelect: { id in
                 selectedObjectID = id
             },
@@ -212,8 +236,37 @@ struct EditorView: View {
                 vm.commitPendingObjects(label: label)
             },
             onStroke: { stroke in
-                vm.addStroke(stroke)
+                if tool == EditorTool.selection {
+                    vm.addSelectionStroke(stroke)
+                } else {
+                    vm.addStroke(stroke)
+                }
             })
+    }
+
+    /// Penanda kecil saat seleksi aktif tetapi panel Seleksi sedang tertutup.
+    @ViewBuilder
+    private var selectionBadge: some View {
+        if vm.hasSelection && tool != EditorTool.selection {
+            VStack {
+                HStack {
+                    Button {
+                        tool = EditorTool.selection
+                    } label: {
+                        Label(L("Seleksi aktif"), systemImage: "selection.pin.in.out")
+                            .font(.caption.weight(.semibold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(.ultraThinMaterial)
+                            .clipShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    Spacer()
+                }
+                Spacer()
+            }
+            .padding(8)
+        }
     }
 
     var body: some View {
@@ -224,6 +277,7 @@ struct EditorView: View {
                 if tool == EditorTool.crop, let size = vm.displayImage?.size {
                     CropOverlay(session: crop, imageSize: size)
                 }
+                selectionBadge
                 if vm.isLoading {
                     ProgressView()
                         .progressViewStyle(.circular)
@@ -285,6 +339,9 @@ struct EditorView: View {
             if let id = selectedObjectID, !objects.contains(where: { $0.id == id }) {
                 selectedObjectID = nil
             }
+        }
+        .onChange(of: tool) { newTool in
+            vm.setSelectionOverlayVisible(newTool == EditorTool.selection)
         }
         .sheet(isPresented: $showHistory) {
             HistorySheet(vm: vm)

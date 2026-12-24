@@ -63,6 +63,11 @@ final class RenderEngine {
                 out = ObjectRenderer.composite(objects, over: img)
             }
         }
+        // Seleksi: hasil langkah hanya dipakai di area putih mask; di luarnya tetap citra semula.
+        if step.isMaskable, let sel = step.selection, sel.hasContent,
+           let mask = SelectionRenderer.maskImage(for: sel, extent: img.extent, assets: assets) {
+            out = out.cropped(to: img.extent).fkMasked(background: img, mask: mask).cropped(to: img.extent)
+        }
         return out.fkNormalized()
     }
 

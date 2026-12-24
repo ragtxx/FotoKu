@@ -243,6 +243,28 @@
         }
       }
     },
+    "Balik": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invert"
+          }
+        }
+      }
+    },
+    "Balik seleksi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invert selection"
+          }
+        }
+      }
+    },
     "Balon": {
       "extractionState": "manual",
       "localizations": {
@@ -338,6 +360,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Free"
+          }
+        }
+      }
+    },
+    "Belum ada area. Lukis dengan jari.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No area yet. Paint with your finger."
           }
         }
       }
@@ -793,6 +826,17 @@
         }
       }
     },
+    "Efek dan warna hanya berlaku di area terpilih.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effects and colors only apply to the selected area."
+          }
+        }
+      }
+    },
     "Ekspor": {
       "extractionState": "manual",
       "localizations": {
@@ -1090,6 +1134,17 @@
         }
       }
     },
+    "Haluskan tepi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soften edges"
+          }
+        }
+      }
+    },
     "Hangat": {
       "extractionState": "manual",
       "localizations": {
@@ -1141,6 +1196,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delete project?"
+          }
+        }
+      }
+    },
+    "Hapus sebagian": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erase part"
+          }
+        }
+      }
+    },
+    "Hapus sebagian seleksi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erase part of selection"
           }
         }
       }
@@ -1673,6 +1750,28 @@
         }
       }
     },
+    "Kosongkan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear"
+          }
+        }
+      }
+    },
+    "Kosongkan seleksi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear selection"
+          }
+        }
+      }
+    },
     "Kristal": {
       "extractionState": "manual",
       "localizations": {
@@ -1867,6 +1966,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Color Circle"
+          }
+        }
+      }
+    },
+    "Lukis area": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paint area"
           }
         }
       }
@@ -2663,6 +2773,28 @@
         }
       }
     },
+    "Seleksi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selection"
+          }
+        }
+      }
+    },
+    "Seleksi aktif": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selection on"
+          }
+        }
+      }
+    },
     "Selesai": {
       "extractionState": "manual",
       "localizations": {
@@ -2956,6 +3088,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add"
+          }
+        }
+      }
+    },
+    "Tambah area seleksi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add selection area"
           }
         }
       }

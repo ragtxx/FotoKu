@@ -40,6 +40,8 @@ final class EditorViewModel: ObservableObject {
     @Published var isExporting = false
     /// Objek mengambang yang ditampilkan di atas kanvas (teks, balon, stiker).
     @Published var displayObjects: [CanvasObject] = []
+    /// Lapisan merah transparan yang menandai area terpilih (hanya saat panel Seleksi terbuka).
+    @Published var selectionOverlay: UIImage? = nil
 
     private(set) var doc: ProjectDocument?
     private var history = HistoryStack(initial: EditState(), label: "Foto asli")
@@ -47,6 +49,8 @@ final class EditorViewModel: ObservableObject {
     private var pending: EditStep?
     private var pendingObjects: [CanvasObject]?
     private var objectCommitWork: DispatchWorkItem?
+    private var overlayVisible = false
+    private let overlayTokens = TokenCounter()
     private let renderQueue = DispatchQueue(label: "app.fotoku.render", qos: .userInitiated)
     private let tokens = TokenCounter()
     private var saveWork: DispatchWorkItem?
@@ -106,16 +110,35 @@ final class EditorViewModel: ObservableObject {
 
     func commit(_ step: EditStep, label: String) {
         flushPendingObjects()
-        var s = history.current
-        // Langkah geometri mengubah bingkai, jadi objek dan coretan yang masih mengambang
-        // ditempelkan ke gambar lebih dulu (dalam satu tahap riwayat yang sama).
-        if step.isGeometric {
-            s = EditorViewModel.bakingLive(in: s)
-        }
-        s.steps.append(step)
+        let s = EditorViewModel.applying(step, to: history.current)
         history.push(s, label: label)
         pending = nil
         didChangeState()
+    }
+
+    /// Menambah langkah ke keadaan. Langkah geometri mengubah bingkai, jadi objek dan coretan yang
+    /// masih mengambang ditempelkan ke gambar lebih dulu (dalam satu tahap riwayat yang sama) dan
+    /// seleksi dikosongkan (mask lama tidak cocok lagi dengan bingkai baru). Langkah warna, efek,
+    /// dan distorsi membawa salinan seleksi yang aktif.
+    static func applying(_ step: EditStep, to state: EditState) -> EditState {
+        var s = state
+        var applied = step
+        if step.isGeometric {
+            s = EditorViewModel.bakingLive(in: s)
+            s.selection = nil
+        } else {
+            applied = EditorViewModel.attachingSelection(to: step, state: s)
+        }
+        s.steps.append(applied)
+        return s
+    }
+
+    /// Menyalin seleksi aktif ke langkah yang boleh dibatasi ke area terpilih.
+    static func attachingSelection(to step: EditStep, state: EditState) -> EditStep {
+        guard step.isMaskable, let sel = state.selection, sel.hasContent else { return step }
+        var copy = step
+        copy.selection = sel
+        return copy
     }
 
     /// Menempelkan coretan lalu objek mengambang menjadi langkah biasa.
@@ -176,6 +199,7 @@ final class EditorViewModel: ObservableObject {
         syncObjects()
         syncHistoryInfo()
         requestRender()
+        requestSelectionOverlay(spec: nil)
         scheduleSave()
     }
 
@@ -301,6 +325,104 @@ final class EditorViewModel: ObservableObject {
         commitState(s, label: L("Hapus coretan"))
     }
 
+    // MARK: Seleksi
+
+    var hasSelection: Bool {
+        return history.current.selection?.hasContent ?? false
+    }
+
+    /// Menambah coretan ke seleksi. Coretan "hapus" mengurangi area. Bila seleksi sedang dibalik,
+    /// jenis coretan ditukar supaya hasilnya sama dengan yang terlihat di layar.
+    func addSelectionStroke(_ stroke: StrokeSpec) {
+        flushPendingObjects()
+        var s = history.current
+        var sel = s.selection ?? SelectionSpec()
+        let erasing = stroke.kind == StrokeKind.eraser
+        if erasing && !sel.hasContent { return }
+        var stored = stroke
+        if sel.invert {
+            stored.kind = erasing ? StrokeKind.color : StrokeKind.eraser
+        }
+        sel.strokes.append(stored)
+        s.selection = sel
+        commitState(s, label: erasing ? L("Hapus sebagian seleksi") : L("Tambah area seleksi"))
+    }
+
+    func invertSelection() {
+        flushPendingObjects()
+        var s = history.current
+        guard var sel = s.selection, sel.hasContent else { return }
+        sel.invert.toggle()
+        s.selection = sel
+        commitState(s, label: L("Balik seleksi"))
+    }
+
+    func clearSelection() {
+        flushPendingObjects()
+        if history.current.selection == nil { return }
+        var s = history.current
+        s.selection = nil
+        commitState(s, label: L("Kosongkan seleksi"))
+    }
+
+    /// Pratinjau kelembutan tepi saat slider digeser (belum masuk riwayat).
+    func previewSelectionFeather(_ value: Double) {
+        guard var sel = history.current.selection, sel.hasContent else { return }
+        sel.feather = fkClamp(value, 0, 1)
+        requestSelectionOverlay(spec: sel)
+    }
+
+    /// Mencatat kelembutan tepi sebagai satu tahap riwayat.
+    func commitSelectionFeather(_ value: Double) {
+        flushPendingObjects()
+        var s = history.current
+        guard var sel = s.selection, sel.hasContent else { return }
+        let v = fkClamp(value, 0, 1)
+        if abs(sel.feather - v) < 0.001 { return }
+        sel.feather = v
+        s.selection = sel
+        commitState(s, label: L("Haluskan tepi"))
+    }
+
+    /// Lapisan merah hanya dibuat selama panel Seleksi terbuka.
+    func setSelectionOverlayVisible(_ visible: Bool) {
+        overlayVisible = visible
+        if visible {
+            requestSelectionOverlay(spec: nil)
+        } else {
+            _ = overlayTokens.next()
+            selectionOverlay = nil
+        }
+    }
+
+    /// Membuat ulang lapisan seleksi di thread latar. `spec` nil = seleksi aktif di riwayat.
+    private func requestSelectionOverlay(spec: SelectionSpec?) {
+        if !overlayVisible { return }
+        let chosen: SelectionSpec? = spec ?? history.current.selection
+        guard let sel = chosen, sel.hasContent, let size = displayImage?.size,
+              size.width > 1, size.height > 1 else {
+            _ = overlayTokens.next()
+            selectionOverlay = nil
+            return
+        }
+        let longest = max(size.width, size.height)
+        let factor: CGFloat = longest > 1024 ? 1024 / longest : 1.0
+        let target = CGSize(width: (size.width * factor).rounded(), height: (size.height * factor).rounded())
+        let token = overlayTokens.next()
+        let counter = overlayTokens
+        let assets = store.assetResolver(for: projectID)
+        renderQueue.async { [weak self] in
+            if counter.current() != token { return }
+            let image = SelectionRenderer.overlayImage(for: sel, size: target, assets: assets,
+                                                       context: RenderEngine.shared.context)
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                if counter.current() != token { return }
+                self.selectionOverlay = image
+            }
+        }
+    }
+
     // MARK: Ukuran
 
     /// Perkiraan ukuran hasil akhir (piksel) pada resolusi penuh.
@@ -316,7 +438,11 @@ final class EditorViewModel: ObservableObject {
     // MARK: Pratinjau sementara (slider)
 
     func setPending(_ step: EditStep?) {
-        pending = step
+        if let step = step {
+            pending = EditorViewModel.attachingSelection(to: step, state: history.current)
+        } else {
+            pending = nil
+        }
         requestRender()
     }
 
