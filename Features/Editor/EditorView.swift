@@ -12,6 +12,7 @@ enum EditorTool: Equatable {
     case sticker
     case brush
     case selection
+    case cutout
 }
 
 /// Tombol alat pada bilah bawah.
@@ -50,6 +51,8 @@ struct EditorView: View {
     @State private var selectedObjectID: UUID? = nil
     @State private var brush = BrushSettings()
     @State private var selectionBrush = EditorView.makeSelectionBrush()
+    @State private var wandOn = false
+    @State private var wandTolerance = 0.3
 
     /// Kuas awal untuk melukis seleksi: tepi agak lembut, tanpa tekanan.
     static func makeSelectionBrush() -> BrushSettings {
@@ -81,7 +84,7 @@ struct EditorView: View {
     /// Zoom dan geser kanvas hanya saat alat tidak memakai sentuhan kanvas untuk hal lain.
     private var zoomAllowed: Bool {
         switch tool {
-        case .none, .adjust, .effects, .distort, .brush, .selection:
+        case .none, .adjust, .effects, .distort, .brush, .selection, .cutout:
             return true
         default:
             return false
@@ -115,6 +118,9 @@ struct EditorView: View {
                 }
                 ToolButton(icon: "selection.pin.in.out", title: L("Seleksi"), highlighted: vm.hasSelection) {
                     tool = EditorTool.selection
+                }
+                ToolButton(icon: "person.crop.circle.badge.minus", title: L("Potong latar")) {
+                    tool = EditorTool.cutout
                 }
                 ToolButton(icon: "wand.and.stars", title: L("Efek")) {
                     tool = EditorTool.effects
@@ -205,9 +211,15 @@ struct EditorView: View {
                 tool = EditorTool.none
             }
         case .selection:
-            SelectionPanel(vm: vm, brush: $selectionBrush) {
+            SelectionPanel(vm: vm, brush: $selectionBrush, wandOn: $wandOn, wandTolerance: $wandTolerance) {
                 tool = EditorTool.none
             }
+        case .cutout:
+            CutoutPanel(vm: vm, onRefine: {
+                tool = EditorTool.selection
+            }, onClose: {
+                tool = EditorTool.none
+            })
         case .none:
             bottomBar
         }
@@ -226,6 +238,7 @@ struct EditorView: View {
             brushActive: tool == EditorTool.brush || tool == EditorTool.selection,
             brush: tool == EditorTool.selection ? selectionBrush : brush,
             selectionOverlay: vm.selectionOverlay,
+            wandMode: tool == EditorTool.selection && wandOn,
             onSelect: { id in
                 selectedObjectID = id
             },
@@ -241,6 +254,17 @@ struct EditorView: View {
                 } else {
                     vm.addStroke(stroke)
                 }
+            },
+            onWandTap: { point in
+                vm.magicWand(at: point, tolerance: wandTolerance)
+            })
+    }
+
+    private var noticeBinding: Binding<Bool> {
+        return Binding<Bool>(
+            get: { return vm.noticeText != nil },
+            set: { newValue in
+                if !newValue { vm.noticeText = nil }
             })
     }
 
@@ -278,6 +302,12 @@ struct EditorView: View {
                     CropOverlay(session: crop, imageSize: size)
                 }
                 selectionBadge
+                if vm.isBusy {
+                    Color.black.opacity(0.35)
+                    ProgressView()
+                        .progressViewStyle(.circular)
+                        .tint(.white)
+                }
                 if vm.isLoading {
                     ProgressView()
                         .progressViewStyle(.circular)
@@ -341,7 +371,15 @@ struct EditorView: View {
             }
         }
         .onChange(of: tool) { newTool in
-            vm.setSelectionOverlayVisible(newTool == EditorTool.selection)
+            vm.setSelectionOverlayVisible(newTool == EditorTool.selection || newTool == EditorTool.cutout)
+            if newTool != EditorTool.selection {
+                wandOn = false
+            }
+        }
+        .alert(L("Info"), isPresented: noticeBinding) {
+            Button(L("OK"), role: .cancel) { }
+        } message: {
+            Text(vm.noticeText ?? "")
         }
         .sheet(isPresented: $showHistory) {
             HistorySheet(vm: vm)

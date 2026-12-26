@@ -188,6 +188,17 @@
         }
       }
     },
+    "Area merah akan dipertahankan. Rapikan dulu bila perlu, lalu hapus latar.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The red area will be kept. Refine it first if needed, then remove the background."
+          }
+        }
+      }
+    },
     "Asli": {
       "extractionState": "manual",
       "localizations": {
@@ -1167,6 +1178,17 @@
         }
       }
     },
+    "Hapus area terpilih": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete selected area"
+          }
+        }
+      }
+    },
     "Hapus coretan": {
       "extractionState": "manual",
       "localizations": {
@@ -1174,6 +1196,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Clear strokes"
+          }
+        }
+      }
+    },
+    "Hapus latar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove background"
           }
         }
       }
@@ -1295,6 +1328,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hue"
+          }
+        }
+      }
+    },
+    "Info": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Info"
           }
         }
       }
@@ -1658,6 +1702,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Type text"
+          }
+        }
+      }
+    },
+    "Ketuk bagian foto yang ingin dipilih.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the part of the photo you want to select."
           }
         }
       }
@@ -2212,6 +2267,17 @@
         }
       }
     },
+    "Pakai warna latar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use background color"
+          }
+        }
+      }
+    },
     "Panah & Tanda": {
       "extractionState": "manual",
       "localizations": {
@@ -2388,6 +2454,17 @@
         }
       }
     },
+    "Pilih subjek dulu: otomatis, atau lewat Rapikan seleksi. Ekspor PNG agar latar tetap transparan.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select the subject first: automatically, or with Refine selection. Export as PNG to keep the background transparent."
+          }
+        }
+      }
+    },
     "Pita Judul": {
       "extractionState": "manual",
       "localizations": {
@@ -2472,6 +2549,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "Crop"
+          }
+        }
+      }
+    },
+    "Potong latar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cut out"
+          }
+        }
+      }
+    },
+    "Potongan disimpan di album Cutouts.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cutout saved to the Cutouts album."
+          }
+        }
+      }
+    },
+    "Potongan tidak bisa disimpan.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The cutout could not be saved."
           }
         }
       }
@@ -2652,6 +2762,17 @@
         }
       }
     },
+    "Rapikan seleksi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refine selection"
+          }
+        }
+      }
+    },
     "Rasio emas": {
       "extractionState": "manual",
       "localizations": {
@@ -2791,6 +2912,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Selection on"
+          }
+        }
+      }
+    },
+    "Seleksi tidak bisa disimpan.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The selection could not be saved."
           }
         }
       }
@@ -2949,6 +3081,17 @@
         }
       }
     },
+    "Simpan ke Cutouts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save to Cutouts"
+          }
+        }
+      }
+    },
     "Simpan ke Foto": {
       "extractionState": "manual",
       "localizations": {
@@ -3033,6 +3176,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stickers"
+          }
+        }
+      }
+    },
+    "Subjek otomatis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto subject"
+          }
+        }
+      }
+    },
+    "Subjek tidak ditemukan. Coba lukis areanya dengan jari atau pakai tongkat ajaib.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No subject found. Try painting the area with your finger or use the magic wand."
           }
         }
       }
@@ -3378,6 +3543,17 @@
         }
       }
     },
+    "Toleransi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tolerance"
+          }
+        }
+      }
+    },
     "Tonal": {
       "extractionState": "manual",
       "localizations": {
@@ -3385,6 +3561,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tonal"
+          }
+        }
+      }
+    },
+    "Tongkat ajaib": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic wand"
           }
         }
       }

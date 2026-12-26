@@ -1,10 +1,13 @@
 import SwiftUI
 
-/// Panel seleksi: melukis area terpilih dengan jari. Setelah selesai, seleksi tetap aktif dan
-/// warna, efek, dan distorsi berikutnya hanya berlaku di area itu (sampai dikosongkan).
+/// Panel seleksi: melukis area terpilih dengan jari, memilih subjek otomatis, atau memakai tongkat ajaib.
+/// Setelah selesai, seleksi tetap aktif dan warna, efek, dan distorsi berikutnya hanya berlaku di area itu
+/// (sampai dikosongkan).
 struct SelectionPanel: View {
     @ObservedObject var vm: EditorViewModel
     @Binding var brush: BrushSettings
+    @Binding var wandOn: Bool
+    @Binding var wandTolerance: Double
     let onClose: () -> Void
 
     @State private var feather: Double = 0
@@ -14,6 +17,9 @@ struct SelectionPanel: View {
     }
 
     private var hint: String {
+        if wandOn {
+            return L("Ketuk bagian foto yang ingin dipilih.")
+        }
         if vm.hasSelection {
             return L("Efek dan warna hanya berlaku di area terpilih.")
         }
@@ -32,11 +38,19 @@ struct SelectionPanel: View {
     private var modeRow: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ChipButton(title: L("Lukis area"), icon: "paintbrush.pointed.fill", active: !isErasing) {
+                ChipButton(title: L("Lukis area"), icon: "paintbrush.pointed.fill", active: !isErasing && !wandOn) {
+                    wandOn = false
                     brush.kind = StrokeKind.color
                 }
-                ChipButton(title: L("Hapus sebagian"), icon: "eraser.fill", active: isErasing) {
+                ChipButton(title: L("Hapus sebagian"), icon: "eraser.fill", active: isErasing && !wandOn) {
+                    wandOn = false
                     brush.kind = StrokeKind.eraser
+                }
+                ChipButton(title: L("Tongkat ajaib"), icon: "hand.tap", active: wandOn) {
+                    wandOn.toggle()
+                }
+                ChipButton(title: L("Subjek otomatis"), icon: "person.crop.rectangle") {
+                    vm.selectSubjectAutomatically()
                 }
                 ChipButton(title: L("Balik"), icon: "circle.lefthalf.filled") {
                     vm.invertSelection()
@@ -61,8 +75,12 @@ struct SelectionPanel: View {
                 .padding(.horizontal, 16)
                 .frame(maxWidth: .infinity, alignment: .leading)
             modeRow
-            SliderRow(title: L("Ukuran"), value: $brush.size, range: 0.01...0.25)
-            SliderRow(title: L("Kekerasan"), value: $brush.hardness, range: 0.0...1.0)
+            if wandOn {
+                SliderRow(title: L("Toleransi"), value: $wandTolerance, range: 0.0...1.0)
+            } else {
+                SliderRow(title: L("Ukuran"), value: $brush.size, range: 0.01...0.25)
+                SliderRow(title: L("Kekerasan"), value: $brush.hardness, range: 0.0...1.0)
+            }
             SliderRow(title: L("Haluskan tepi"), value: featherBinding, range: 0.0...1.0,
                       onEditingChanged: { editing in
                           if !editing {

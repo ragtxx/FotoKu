@@ -24,6 +24,12 @@ final class TokenCounter {
     }
 }
 
+/// Cara menggabungkan mask baru (subjek otomatis, tongkat ajaib) dengan seleksi yang sudah ada.
+enum SelectionCombine {
+    case replace
+    case add
+}
+
 /// Mengelola satu proyek yang sedang disunting: riwayat, render pratinjau, simpan otomatis, ekspor.
 final class EditorViewModel: ObservableObject {
     let projectID: UUID
@@ -42,6 +48,10 @@ final class EditorViewModel: ObservableObject {
     @Published var displayObjects: [CanvasObject] = []
     /// Lapisan merah transparan yang menandai area terpilih (hanya saat panel Seleksi terbuka).
     @Published var selectionOverlay: UIImage? = nil
+    /// Pekerjaan berat sedang berjalan (pilih subjek, tongkat ajaib, simpan potongan): sentuhan diblokir.
+    @Published var isBusy = false
+    /// Pesan singkat untuk pengguna (ditampilkan sebagai peringatan).
+    @Published var noticeText: String? = nil
 
     private(set) var doc: ProjectDocument?
     private var history = HistoryStack(initial: EditState(), label: "Foto asli")
@@ -125,6 +135,9 @@ final class EditorViewModel: ObservableObject {
         var applied = step
         if step.isGeometric {
             s = EditorViewModel.bakingLive(in: s)
+            s.selection = nil
+        } else if step.kind == StepKind.cutout {
+            // Seleksi sudah terpakai oleh pemotongan.
             s.selection = nil
         } else {
             applied = EditorViewModel.attachingSelection(to: step, state: s)
@@ -419,6 +432,153 @@ final class EditorViewModel: ObservableObject {
                 guard let self = self else { return }
                 if counter.current() != token { return }
                 self.selectionOverlay = image
+            }
+        }
+    }
+
+    // MARK: Subjek otomatis dan tongkat ajaib
+
+    /// Memilih subjek utama foto dengan Vision. Hasilnya menggantikan seleksi yang ada.
+    func selectSubjectAutomatically() {
+        flushPendingObjects()
+        guard let cg = displayImage?.cgImage, !isBusy else { return }
+        isBusy = true
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            var found: GrayMask? = nil
+            do {
+                found = try SubjectMasker.subjectMask(for: cg)
+            } catch {
+                found = nil
+            }
+            let result = found
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                guard let mask = result else {
+                    self.isBusy = false
+                    self.noticeText = L("Subjek tidak ditemukan. Coba lukis areanya dengan jari atau pakai tongkat ajaib.")
+                    return
+                }
+                self.applySelectionMask(mask, combine: SelectionCombine.replace, label: L("Subjek otomatis"))
+            }
+        }
+    }
+
+    /// Tongkat ajaib: menambah area yang warnanya mirip titik ketukan (`point` 0...1, y ke bawah).
+    func magicWand(at point: CGPoint, tolerance: Double) {
+        flushPendingObjects()
+        guard let cg = displayImage?.cgImage, !isBusy else { return }
+        let w = cg.width
+        let h = cg.height
+        let seedX = Int(point.x * CGFloat(w))
+        let seedY = Int(point.y * CGFloat(h))
+        isBusy = true
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            var found: GrayMask? = nil
+            if let rgba = MaskCodec.rgbaBytes(of: cg) {
+                found = MagicWand.select(rgba: rgba, width: w, height: h, seedX: seedX, seedY: seedY,
+                                         tolerance: tolerance)
+            }
+            let result = found
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                guard let mask = result else {
+                    self.isBusy = false
+                    return
+                }
+                self.applySelectionMask(mask, combine: SelectionCombine.add, label: L("Tongkat ajaib"))
+            }
+        }
+    }
+
+    /// Menyimpan mask baru (8-bit, 255 = terpilih) sebagai aset proyek lalu memasangnya sebagai seleksi.
+    /// Untuk `.add`, seleksi lama diratakan dulu lalu digabung dengan mask baru.
+    func applySelectionMask(_ mask: GrayMask, combine: SelectionCombine, label: String) {
+        flushPendingObjects()
+        isBusy = true
+        let current = history.current.selection
+        let id = projectID
+        let store = self.store
+        let assets = store.assetResolver(for: projectID)
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            var merged = mask
+            if combine == SelectionCombine.add, let cur = current, cur.hasContent,
+               let old = SelectionRenderer.flattenedMask(cur, width: mask.width, height: mask.height, assets: assets),
+               let joined = MaskCodec.union(old, mask) {
+                merged = joined
+            }
+            var savedName: String? = nil
+            if let png = MaskCodec.pngData(from: merged) {
+                let candidate = "mask-" + UUID().uuidString + ".png"
+                if (try? store.saveAsset(png, named: candidate, for: id)) != nil {
+                    savedName = candidate
+                }
+            }
+            let name = savedName
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.isBusy = false
+                guard let maskName = name else {
+                    self.noticeText = L("Seleksi tidak bisa disimpan.")
+                    return
+                }
+                var next = self.history.current
+                var spec = SelectionSpec()
+                spec.baseMaskID = maskName
+                spec.feather = current?.feather ?? 0
+                next.selection = spec
+                self.commitState(next, label: label)
+            }
+        }
+    }
+
+    // MARK: Potong latar
+
+    /// Hapus latar (`keepSelected` true: area terpilih dipertahankan) atau hapus area terpilih
+    /// (false: area terpilih dibuat transparan). Seleksi terpakai habis.
+    func applyCutout(keepSelected: Bool) {
+        flushPendingObjects()
+        guard var sel = history.current.selection, sel.hasContent else { return }
+        if !keepSelected {
+            sel.invert.toggle()
+        }
+        commit(EditStep.cuttingOut(keeping: sel),
+               label: keepSelected ? L("Hapus latar") : L("Hapus area terpilih"))
+    }
+
+    /// Mengisi area transparan dengan warna.
+    func fillBackground(_ color: RGBAColor) {
+        flushPendingObjects()
+        commit(EditStep.fillingBackground(color), label: L("Warna latar"))
+    }
+
+    /// Menyimpan hasil saat ini (dipangkas ke bagian yang terlihat) ke album Cutouts.
+    func saveCutoutToAlbum() {
+        flushPendingObjects()
+        guard let d = doc, !isBusy else { return }
+        var snapshot = d
+        snapshot.state = history.current
+        let preview = displayImage?.cgImage
+        let store = self.store
+        isBusy = true
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            var message = L("Potongan tidak bisa disimpan.")
+            do {
+                var image = try Exporter.renderFull(doc: snapshot, store: store)
+                if let p = preview, let box = MaskCodec.opaqueBounds(of: p) {
+                    image = Exporter.cropped(image, toNormalized: box, padding: 0.01)
+                }
+                image = Exporter.fitted(image, maxPixel: 2048)
+                let png = try Exporter.pngData(of: image)
+                let thumb = Exporter.thumbnailPNG(of: image, maxPixel: 256)
+                try CutoutStore.shared.save(pngData: png, thumbnailPNG: thumb)
+                message = L("Potongan disimpan di album Cutouts.")
+            } catch {
+                message = L("Potongan tidak bisa disimpan.")
+            }
+            let text = message
+            DispatchQueue.main.async {
+                self?.isBusy = false
+                self?.noticeText = text
             }
         }
     }

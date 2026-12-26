@@ -237,6 +237,8 @@ enum StepKind: String, Codable {
     case border
     case paint
     case bake
+    case cutout        // bagian di luar seleksi dibuat transparan
+    case background    // area transparan diisi warna
 }
 
 /// Satu langkah pada daftar operasi. Hanya satu muatan yang terisi sesuai `kind`.
@@ -257,7 +259,10 @@ struct EditStep: Codable, Equatable, Identifiable {
     var objects: [CanvasObject]? = nil
     var maskID: String? = nil
     /// Bila ada, efek langkah ini hanya berlaku di area terpilih (warna, efek, distorsi).
+    /// Untuk langkah `cutout`, ini area yang dipertahankan.
     var selection: SelectionSpec? = nil
+    /// Warna isian (langkah `background`).
+    var fill: RGBAColor? = nil
 }
 
 extension EditStep {
@@ -325,6 +330,20 @@ extension EditStep {
     static func baking(_ objects: [CanvasObject]) -> EditStep {
         var s = EditStep(kind: .bake)
         s.objects = objects
+        return s
+    }
+
+    /// Potong latar: hanya area putih pada seleksi yang dipertahankan, sisanya transparan.
+    static func cuttingOut(keeping selection: SelectionSpec) -> EditStep {
+        var s = EditStep(kind: .cutout)
+        s.selection = selection
+        return s
+    }
+
+    /// Mengisi area transparan dengan warna solid.
+    static func fillingBackground(_ color: RGBAColor) -> EditStep {
+        var s = EditStep(kind: .background)
+        s.fill = color
         return s
     }
 

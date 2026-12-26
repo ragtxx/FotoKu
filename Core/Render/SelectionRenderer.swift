@@ -80,10 +80,10 @@ enum SelectionRenderer {
         }
     }
 
-    /// Menggambar mask pada resolusi `width` x `height`. `complete` false bila mask dasar
-    /// tidak bisa dimuat (hasil tidak disimpan di cache supaya dicoba lagi nanti).
-    private static func buildMask(_ spec: SelectionSpec, width: Int, height: Int,
-                                  assets: AssetResolver?) -> (image: CIImage, complete: Bool)? {
+    /// Menggambar dasar + coretan ke konteks abu-abu (tanpa balik dan tanpa haluskan tepi).
+    /// `complete` false bila mask dasar tidak bisa dimuat. `hasAddedStroke` true bila ada coretan tambah.
+    private static func rasterize(_ spec: SelectionSpec, width: Int, height: Int,
+                                  assets: AssetResolver?) -> (ctx: CGContext, complete: Bool, hasAddedStroke: Bool)? {
         let space = CGColorSpaceCreateDeviceGray()
         guard let ctx = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
                                   bytesPerRow: 0, space: space,
@@ -106,6 +106,7 @@ enum SelectionRenderer {
                 if !e.isEmpty && !e.isInfinite {
                     let moved = baseCI.fkNormalized()
                     let fit = moved.transformed(by: CGAffineTransform(scaleX: w / e.width, y: h / e.height))
+                    ctx.interpolationQuality = CGInterpolationQuality.high
                     if let cg = RenderEngine.shared.context.createCGImage(fit, from: full) {
                         ctx.draw(cg, in: full)
                         complete = true
@@ -121,12 +122,21 @@ enum SelectionRenderer {
             if adding { hasAddedStroke = true }
             PaintRenderer.drawSelectionStroke(stroke, in: ctx, width: w, height: h, add: adding)
         }
+        return (ctx, complete, hasAddedStroke)
+    }
+
+    /// Menggambar mask pada resolusi `width` x `height`. `complete` false bila mask dasar
+    /// tidak bisa dimuat (hasil tidak disimpan di cache supaya dicoba lagi nanti).
+    private static func buildMask(_ spec: SelectionSpec, width: Int, height: Int,
+                                  assets: AssetResolver?) -> (image: CIImage, complete: Bool)? {
+        guard let raster = rasterize(spec, width: width, height: height, assets: assets) else { return nil }
 
         // Mask dasar hilang dan tidak ada coretan tambahan: anggap tidak ada seleksi
         // (lebih baik efek berlaku di seluruh foto daripada tidak terlihat sama sekali).
-        if !complete && !hasAddedStroke { return nil }
+        if !raster.complete && !raster.hasAddedStroke { return nil }
 
-        guard let cg = ctx.makeImage() else { return nil }
+        guard let cg = raster.ctx.makeImage() else { return nil }
+        let full = CGRect(x: 0, y: 0, width: width, height: height)
         let options: [CIImageOption: Any] = [CIImageOption.colorSpace: NSNull()]
         var mask = CIImage(cgImage: cg, options: options)
         if spec.invert {
@@ -136,7 +146,16 @@ enum SelectionRenderer {
             let radius = fkClamp(spec.feather, 0, 1) * maxFeatherFraction * Double(min(width, height))
             mask = mask.fkBlurred(radius: radius)
         }
-        return (mask.cropped(to: full), complete)
+        return (mask.cropped(to: full), raster.complete)
+    }
+
+    /// Mask datar (8-bit) berisi dasar + coretan + balik, pada resolusi tertentu. Haluskan tepi
+    /// tidak ikut dihitung (nilainya tetap disimpan terpisah di `feather`). Dipakai saat
+    /// menggabungkan seleksi baru dengan yang lama.
+    static func flattenedMask(_ spec: SelectionSpec, width: Int, height: Int, assets: AssetResolver?) -> GrayMask? {
+        guard let raster = rasterize(spec, width: width, height: height, assets: assets),
+              let mask = MaskCodec.grayMask(fromContext: raster.ctx) else { return nil }
+        return spec.invert ? MaskCodec.inverted(mask) : mask
     }
 
     // MARK: Lapisan tampilan

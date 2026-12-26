@@ -62,6 +62,17 @@ final class RenderEngine {
             if let objects = step.objects {
                 out = ObjectRenderer.composite(objects, over: img)
             }
+        case .cutout:
+            if let sel = step.selection, sel.hasContent,
+               let mask = SelectionRenderer.maskImage(for: sel, extent: img.extent, assets: assets) {
+                let clear = CIImage(color: CIColor(red: 0, green: 0, blue: 0, alpha: 0)).cropped(to: img.extent)
+                out = img.fkMasked(background: clear, mask: mask).cropped(to: img.extent)
+            }
+        case .background:
+            if let color = step.fill {
+                let solid = CIImage.fkSolid(color.withAlpha(1.0), rect: img.extent)
+                out = img.composited(over: solid).cropped(to: img.extent)
+            }
         }
         // Seleksi: hasil langkah hanya dipakai di area putih mask; di luarnya tetap citra semula.
         if step.isMaskable, let sel = step.selection, sel.hasContent,

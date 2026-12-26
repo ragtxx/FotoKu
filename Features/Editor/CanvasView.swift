@@ -46,6 +46,8 @@ final class ZoomCanvas: UIScrollView, UIScrollViewDelegate {
         backgroundColor = UIColor.clear
         imageView.contentMode = .scaleToFill
         imageView.isUserInteractionEnabled = true
+        // Papan catur di belakang gambar: bagian transparan (hasil potong latar) jadi terlihat.
+        imageView.backgroundColor = ZoomCanvas.checkerboardColor()
         addSubview(imageView)
 
         selectionView.contentMode = .scaleToFill
@@ -67,6 +69,23 @@ final class ZoomCanvas: UIScrollView, UIScrollViewDelegate {
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    private static func checkerboardColor() -> UIColor {
+        let tile: CGFloat = 12
+        let size = CGSize(width: tile * 2, height: tile * 2)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 2
+        format.opaque = true
+        let renderer = UIGraphicsImageRenderer(size: size, format: format)
+        let image = renderer.image { context in
+            UIColor(white: 0.80, alpha: 1.0).setFill()
+            context.fill(CGRect(origin: CGPoint.zero, size: size))
+            UIColor(white: 0.92, alpha: 1.0).setFill()
+            context.fill(CGRect(x: 0, y: 0, width: tile, height: tile))
+            context.fill(CGRect(x: tile, y: tile, width: tile, height: tile))
+        }
+        return UIColor(patternImage: image)
     }
 
     private func applyInteractionState() {
@@ -182,10 +201,13 @@ struct CanvasView: UIViewRepresentable {
     var brush: BrushSettings = BrushSettings()
     /// Lapisan seleksi (merah transparan); nil = tidak tampil.
     var selectionOverlay: UIImage? = nil
+    /// Tongkat ajaib aktif: ketukan (bukan coretan) dikirim lewat `onWandTap`.
+    var wandMode: Bool = false
 
     var onSelect: ((UUID?) -> Void)? = nil
     var onObjectChange: ((CanvasObject, String) -> Void)? = nil
     var onStroke: ((StrokeSpec) -> Void)? = nil
+    var onWandTap: ((CGPoint) -> Void)? = nil
 
     func makeUIView(context: Context) -> ZoomCanvas {
         return ZoomCanvas(frame: CGRect.zero)
@@ -207,5 +229,7 @@ struct CanvasView: UIViewRepresentable {
         let paint = uiView.paintInput
         paint.brush = brush
         paint.onStroke = onStroke
+        paint.tapMode = wandMode
+        paint.onTap = onWandTap
     }
 }

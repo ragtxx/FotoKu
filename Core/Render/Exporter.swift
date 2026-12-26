@@ -53,6 +53,49 @@ enum Exporter {
         throw ExportError.cannotEncode
     }
 
+    /// PNG (RGBA 8-bit, sRGB) dari citra, transparansi dipertahankan.
+    static func pngData(of image: CIImage) throws -> Data {
+        let extent = image.extent
+        if extent.isEmpty || extent.isInfinite { throw ExportError.cannotEncode }
+        let colorSpace = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+        if let data = RenderEngine.shared.context.pngRepresentation(of: image, format: .RGBA8,
+                                                                    colorSpace: colorSpace, options: [:]) {
+            return data
+        }
+        throw ExportError.cannotEncode
+    }
+
+    /// Memangkas ke kotak `box` (pecahan 0...1, titik asal kiri atas) ditambah ruang kosong `padding`
+    /// (pecahan sisi terpanjang kotak). Hasil berextent mulai dari (0, 0).
+    static func cropped(_ image: CIImage, toNormalized box: CGRect, padding: CGFloat) -> CIImage {
+        let e = image.extent
+        if e.isEmpty || e.isInfinite { return image }
+        let pad = max(box.width * e.width, box.height * e.height) * padding
+        var rect = CGRect(x: e.minX + box.minX * e.width,
+                          y: e.minY + (1.0 - box.maxY) * e.height,
+                          width: box.width * e.width,
+                          height: box.height * e.height)
+        rect = rect.insetBy(dx: -pad, dy: -pad).intersection(e)
+        if rect.isEmpty || rect.isNull { return image }
+        return image.cropped(to: rect).fkNormalized()
+    }
+
+    /// Memperkecil bila sisi terpanjang melebihi `maxPixel` (tidak pernah memperbesar).
+    static func fitted(_ image: CIImage, maxPixel: CGFloat) -> CIImage {
+        let e = image.extent
+        let longest = max(e.width, e.height)
+        if e.isEmpty || e.isInfinite || longest <= maxPixel { return image }
+        let scale = maxPixel / longest
+        return image.transformed(by: CGAffineTransform(scaleX: scale, y: scale)).fkNormalized()
+    }
+
+    /// PNG kecil untuk daftar (sisi terpanjang `maxPixel`).
+    static func thumbnailPNG(of image: CIImage, maxPixel: CGFloat) -> Data? {
+        let small = fitted(image, maxPixel: maxPixel)
+        guard let cg = RenderEngine.shared.makeCGImage(small) else { return nil }
+        return UIImage(cgImage: cg).pngData()
+    }
+
     /// Menulis data ke berkas sementara agar bisa dibagikan atau disimpan.
     static func writeTemporaryFile(_ data: Data, baseName: String, ext: String) throws -> URL {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("export-" + UUID().uuidString, isDirectory: true)

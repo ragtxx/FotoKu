@@ -16,6 +16,11 @@ final class PaintInputView: UIView {
 
     var brush = BrushSettings()
     var onStroke: ((StrokeSpec) -> Void)?
+    /// Mode ketuk (tongkat ajaib): sentuhan singkat memanggil `onTap` (koordinat 0...1, y ke bawah)
+    /// dan tidak menggambar.
+    var tapMode = false
+    var onTap: ((CGPoint) -> Void)?
+    private var tapStartPoint = CGPoint.zero
 
     private var points: [StrokePoint] = []
     private var currentLayer: CAShapeLayer?
@@ -56,6 +61,12 @@ final class PaintInputView: UIView {
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         if trackedTouch != nil { return }
+        if tapMode {
+            guard let first = touches.first else { return }
+            trackedTouch = first
+            tapStartPoint = first.location(in: self)
+            return
+        }
         guard let touch = touches.first, let result = normalizedPoint(touch) else { return }
         trackedTouch = touch
         points = [result.1]
@@ -71,6 +82,7 @@ final class PaintInputView: UIView {
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if tapMode { return }
         guard let tracked = trackedTouch, touches.contains(tracked) else { return }
         var batch: [UITouch] = [tracked]
         if let coalesced = event?.coalescedTouches(for: tracked), !coalesced.isEmpty {
@@ -90,6 +102,19 @@ final class PaintInputView: UIView {
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if tapMode {
+            guard let tapped = trackedTouch, touches.contains(tapped) else { return }
+            trackedTouch = nil
+            let p = tapped.location(in: self)
+            let dx = p.x - tapStartPoint.x
+            let dy = p.y - tapStartPoint.y
+            if dx * dx + dy * dy <= 144 && bounds.width > 1 && bounds.height > 1 {
+                let nx = min(max(p.x / bounds.width, 0.0), 1.0)
+                let ny = min(max(p.y / bounds.height, 0.0), 1.0)
+                onTap?(CGPoint(x: nx, y: ny))
+            }
+            return
+        }
         guard let tracked = trackedTouch, touches.contains(tracked) else { return }
         trackedTouch = nil
         guard let layer = currentLayer, !points.isEmpty else {
@@ -114,6 +139,12 @@ final class PaintInputView: UIView {
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if tapMode {
+            if let tapped = trackedTouch, touches.contains(tapped) {
+                trackedTouch = nil
+            }
+            return
+        }
         guard let tracked = trackedTouch, touches.contains(tracked) else { return }
         trackedTouch = nil
         currentLayer?.removeFromSuperlayer()
