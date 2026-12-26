@@ -126,19 +126,48 @@ enum MaskCodec {
 
     // MARK: Operasi
 
-    /// Mengubah ukuran mask (interpolasi halus).
+    /// Mengubah ukuran mask dengan interpolasi bilinear (dihitung sendiri di CPU, hasilnya pasti).
     static func resized(_ mask: GrayMask, width: Int, height: Int) -> GrayMask? {
         if width < 1 || height < 1 { return nil }
         if mask.width == width && mask.height == height { return mask }
-        guard let source = cgImage(from: mask),
-              let ctx = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
-                                  bytesPerRow: 0, space: CGColorSpaceCreateDeviceGray(),
-                                  bitmapInfo: CGImageAlphaInfo.none.rawValue) else {
-            return nil
+        let sw = mask.width
+        let sh = mask.height
+        if sw < 1 || sh < 1 || mask.bytes.count < sw * sh { return nil }
+
+        // Indeks dan bobot kolom dihitung sekali.
+        var x0s = [Int](repeating: 0, count: width)
+        var x1s = [Int](repeating: 0, count: width)
+        var xWeights = [Double](repeating: 0, count: width)
+        let xScale = Double(sw) / Double(width)
+        for x in 0..<width {
+            let fx = (Double(x) + 0.5) * xScale - 0.5
+            let cx = min(max(fx, 0.0), Double(sw - 1))
+            let i0 = Int(cx.rounded(FloatingPointRoundingRule.down))
+            x0s[x] = i0
+            x1s[x] = min(i0 + 1, sw - 1)
+            xWeights[x] = cx - Double(i0)
         }
-        ctx.interpolationQuality = CGInterpolationQuality.high
-        ctx.draw(source, in: CGRect(x: 0, y: 0, width: width, height: height))
-        return grayMask(fromContext: ctx)
+
+        var out = [UInt8](repeating: 0, count: width * height)
+        let yScale = Double(sh) / Double(height)
+        for y in 0..<height {
+            let fy = (Double(y) + 0.5) * yScale - 0.5
+            let cy = min(max(fy, 0.0), Double(sh - 1))
+            let j0 = Int(cy.rounded(FloatingPointRoundingRule.down))
+            let j1 = min(j0 + 1, sh - 1)
+            let wy = cy - Double(j0)
+            for x in 0..<width {
+                let a = Double(mask.bytes[j0 * sw + x0s[x]])
+                let b = Double(mask.bytes[j0 * sw + x1s[x]])
+                let c = Double(mask.bytes[j1 * sw + x0s[x]])
+                let d = Double(mask.bytes[j1 * sw + x1s[x]])
+                let top = a + (b - a) * xWeights[x]
+                let bottom = c + (d - c) * xWeights[x]
+                let value = top + (bottom - top) * wy + 0.5
+                out[y * width + x] = UInt8(min(max(value, 0.0), 255.0))
+            }
+        }
+        return GrayMask(bytes: out, width: width, height: height)
     }
 
     /// Gabungan dua mask berukuran sama (nilai terbesar per piksel).

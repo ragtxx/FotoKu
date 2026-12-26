@@ -117,6 +117,26 @@ final class CutoutTests: XCTestCase {
         XCTAssertGreaterThan(Int(big.bytes[63]), 240)         // kanan bawah
     }
 
+    func testResizeToDifferentAspectKeepsHalves() {
+        var bytes = [UInt8](repeating: 0, count: 8 * 8)
+        for y in 0..<8 {
+            for x in 0..<4 {
+                bytes[y * 8 + x] = 255
+            }
+        }
+        let source = GrayMask(bytes: bytes, width: 8, height: 8)
+        guard let result = MaskCodec.resized(source, width: 16, height: 4) else {
+            XCTFail("resize")
+            return
+        }
+        XCTAssertEqual(result.width, 16)
+        XCTAssertEqual(result.height, 4)
+        XCTAssertEqual(result.bytes.count, 64)
+        XCTAssertGreaterThan(Int(result.bytes[1 * 16 + 2]), 240)
+        XCTAssertLessThan(Int(result.bytes[1 * 16 + 13]), 15)
+        XCTAssertNil(MaskCodec.resized(source, width: 0, height: 4))
+    }
+
     func testUnionTakesMaximumAndNeedsSameSize() {
         let a = GrayMask(bytes: [0, 100, 200, 50], width: 2, height: 2)
         let b = GrayMask(bytes: [10, 90, 255, 0], width: 2, height: 2)
