@@ -583,6 +583,69 @@ final class EditorViewModel: ObservableObject {
         }
     }
 
+    // MARK: Foto sisipan
+
+    /// Pencari berkas aset proyek ini (untuk menggambar foto sisipan di lapisan objek).
+    var assetResolver: AssetResolver {
+        return store.assetResolver(for: projectID)
+    }
+
+    /// Menyisipkan foto dari berkas (pilihan album atau potongan Cutouts) sebagai objek gambar di
+    /// tengah kanvas. Berkas disalin ke assets/ proyek (diperkecil maksimum 2048 px) dan berkas
+    /// sementara hasil pilihan album dihapus. `completion` menerima id objek baru, atau nil bila gagal.
+    func insertImage(from url: URL, completion: @escaping (UUID?) -> Void) {
+        flushPendingObjects()
+        if isBusy {
+            completion(nil)
+            return
+        }
+        let store = self.store
+        let projectID = self.projectID
+        var canvasAspect = 1.0
+        if let size = displayImage?.size, size.width > 1 {
+            canvasAspect = Double(size.height / size.width)
+        }
+        let aspectOfCanvas = canvasAspect
+        isBusy = true
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            var spec: ImageSpec? = nil
+            if let prepared = ImageAssets.prepare(url: url, maxPixel: 2048) {
+                let name = "photo-" + UUID().uuidString + "." + prepared.fileExtension
+                if (try? store.saveAsset(prepared.data, named: name, for: projectID)) != nil {
+                    var made = ImageSpec(assetID: name)
+                    made.aspect = prepared.aspect
+                    made.widthFraction = ImageAssets.defaultWidthFraction(aspect: prepared.aspect,
+                                                                          canvasAspect: aspectOfCanvas)
+                    spec = made
+                }
+            }
+            // Hanya folder sementara buatan pemilih foto yang dihapus, bukan berkas album Cutouts.
+            let folder = url.deletingLastPathComponent()
+            if folder.lastPathComponent.hasPrefix("picked-") {
+                try? FileManager.default.removeItem(at: folder)
+            }
+            let result = spec
+            DispatchQueue.main.async {
+                guard let self = self else {
+                    completion(nil)
+                    return
+                }
+                self.isBusy = false
+                guard let made = result else {
+                    self.noticeText = L("Foto tidak bisa disisipkan. Coba foto lain.")
+                    completion(nil)
+                    return
+                }
+                var object = CanvasObject(type: ObjectType.image)
+                object.image = made
+                object.cx = 0.5
+                object.cy = 0.5
+                self.addObject(object, label: L("Sisipkan foto"))
+                completion(object.id)
+            }
+        }
+    }
+
     // MARK: Ukuran
 
     /// Perkiraan ukuran hasil akhir (piksel) pada resolusi penuh.

@@ -60,7 +60,7 @@ final class RenderEngine {
             }
         case .bake:
             if let objects = step.objects {
-                out = ObjectRenderer.composite(objects, over: img)
+                out = ObjectRenderer.composite(objects, over: img, assets: assets)
             }
         case .cutout:
             if let sel = step.selection, sel.hasContent,
@@ -107,7 +107,7 @@ final class RenderEngine {
             img = PaintRenderer.apply(state.livePaint, to: img).fkNormalized()
         }
         if includeLiveObjects && !state.liveObjects.isEmpty {
-            img = ObjectRenderer.composite(state.liveObjects, over: img).fkNormalized()
+            img = ObjectRenderer.composite(state.liveObjects, over: img, assets: assets).fkNormalized()
         }
         return img
     }

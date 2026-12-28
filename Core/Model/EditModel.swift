@@ -138,12 +138,29 @@ struct SelectionSpec: Codable, Equatable {
     }
 }
 
-// MARK: - Objek (teks, balon, stiker)
+// MARK: - Objek (teks, balon, stiker, foto sisipan)
 
 enum ObjectType: String, Codable {
     case text
     case bubble
     case sticker
+    case image
+}
+
+/// Cara foto sisipan dipadukan dengan gambar di bawahnya.
+enum ImageBlend: String, Codable, CaseIterable {
+    case normal     // menumpuk biasa
+    case multiply   // gandakan: menggelapkan
+    case add        // tambah: mencerahkan
+    case replace    // ganti: menimpa piksel di bawahnya; bagian transparan ikut melubangi
+}
+
+/// Foto sisipan (foto kedua atau potongan dari album Cutouts). Berkasnya ada di assets/ proyek.
+struct ImageSpec: Codable, Equatable {
+    var assetID: String                 // nama berkas di assets/ proyek
+    var aspect: Double = 1.0            // lebar dibagi tinggi
+    var blend: ImageBlend = ImageBlend.normal
+    var widthFraction: Double = 0.5     // lebar pada skala 1, pecahan lebar kanvas
 }
 
 struct TextSpec: Codable, Equatable {
@@ -221,6 +238,7 @@ struct CanvasObject: Codable, Equatable, Identifiable {
     var text: TextSpec? = nil
     var bubble: BubbleSpec? = nil
     var sticker: StickerSpec? = nil
+    var image: ImageSpec? = nil
 }
 
 // MARK: - Langkah

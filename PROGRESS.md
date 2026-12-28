@@ -1,6 +1,6 @@
 # PROGRESS — FotoKu (editor foto ala PicSay Pro untuk iPhone)
 
-Terakhir diperbarui: 2026-12-24 14:30 (WIB)
+Terakhir diperbarui: 2026-12-27 08:40 (WIB)
 
 ## Posisi sekarang
 - **GitHub tersambung** sejak 2026-12-23 21:29 WIB (pengguna menjawab "sudah"). Repo publik: https://github.com/ragtxx/FotoKu (akun `ragtxx`). Remote lokal `origin` = `https://github.com/ragtxx/fotoku` (nama huruf kecil, dialihkan GitHub).
@@ -9,7 +9,9 @@ Terakhir diperbarui: 2026-12-24 14:30 (WIB)
 - **Fase 3 — HIJAU** (cabang `fase-3`, lalu digabung ke `main`): run https://github.com/ragtxx/FotoKu/actions/runs/51486336861 (IPA sukses, **81 tes unit, 0 gagal**, kompilasi pertama semua kode Fase 3 langsung lolos). Isi: efek 41, distorsi, potong/luruskan, teks, balon, 68 stiker + emoji, objek dengan gestur, kuas, ubah ukuran/putar bebas/perluas tepi, riwayat, ekspor. Run `main` setelah penggabungan: https://github.com/ragtxx/FotoKu/actions/runs/51489102833 (IPA + simulator keduanya hijau). Rilis `latest` = "Build terbaru (nomor 7)", FotoKu.ipa ±1 MB.
 - **Masalah CI yang sudah dipecahkan**: runner arm64 `macos-26` dibatalkan GitHub karena kapasitas ("The job was not acquired by Runner of type hosted", 2 kali, masing-masing 15 menit). Pindah ke `macos-26-intel` (label resmi, gratis untuk repo publik). Di runner Intel `brew install xcodegen` dikompilasi dari sumber (>25 menit), jadi XcodeGen diunduh dari rilis resmi lewat `Tools/install_xcodegen.sh` (Homebrew hanya cadangan).
 - **Panduan install**: `INSTALL.md` ditulis 2026-12-22 setelah dicek ke situs resmi; tautan repo/Release nyata sudah diisi (2026-12-24); dicek ulang lagi di Fase 6.
-- Langkah berikutnya: **Fase 4** (urutan: seleksi/mask → cutout → retouch → transformasi lanjut → warna lanjut → data foto → font kustom → pengaturan; satu push per kelompok) → Fase 5 → Fase 6.
+- **Fase 4a — HIJAU** (seleksi/mask untuk warna, efek, distorsi): run cabang https://github.com/ragtxx/FotoKu/actions/runs/51536254841 (101 tes, 0 gagal) dan run `main` https://github.com/ragtxx/FotoKu/actions/runs/51538061345.
+- **Fase 4b — HIJAU** (potong latar: subjek otomatis Vision, tongkat ajaib, hapus latar, warna latar, simpan ke album Cutouts): run pertama https://github.com/ragtxx/FotoKu/actions/runs/51996265482 gagal pada 2 pernyataan tes (`MaskCodec.resized` berbasis Quartz menghasilkan mask putih penuh untuk sumber 2×2; diganti bilinear buatan sendiri), run perbaikan https://github.com/ragtxx/FotoKu/actions/runs/51998730600 hijau (**127 tes, 0 gagal**; IPA 3m12s, simulator 21m49s). Hasil gabung ke `main`: https://github.com/ragtxx/FotoKu/actions/runs/52038452574 **hijau** (18m30s), Release `latest` diperbarui.
+- Langkah berikutnya: **Fase 4c** (sisipkan foto kedua / potongan Cutouts sebagai objek gambar + mode campur Normal/Kalikan/Tambah/Ganti + penjelajah album Cutouts) → retouch → transformasi lanjut → warna lanjut → data foto → font kustom → pengaturan (satu push per kelompok) → Fase 5 → Fase 6.
 
 ## Jawaban pengguna (Langkah 0)
 | Kolom | Jawaban |
@@ -38,26 +40,39 @@ Terakhir diperbarui: 2026-12-24 14:30 (WIB)
 - Mode contoh untuk tangkapan layar CI: argumen peluncuran `-FKDemo` (dan `-FKDemoOpen`); tidak aktif saat pemakaian biasa.
 - Ikon: sementara dibuat dengan Pillow (orisinal); diganti generator Core Graphics di Fase 5.
 - Instal: Windows + Sideloadly + Apple ID gratis (kedaluwarsa tiap 7 hari).
+- **Seleksi (4a)**: `SelectionSpec` (mask dasar opsional + coretan tambah/hapus + balik + haluskan tepi) disalin ke langkah warna/efek/distorsi saat dikomit; `RenderEngine` memadukan hasil dan gambar asli lewat `CIBlendWithMask` (putih = diproses). Langkah geometri menempelkan item mengambang dan mengosongkan seleksi; `.cutout` memakai lalu mengosongkan seleksi. Mask disimpan sebagai PNG abu-abu RGB di `assets/` proyek (`mask-<uuid>.png`).
+- **Potong latar (4b)**: `StepKind.cutout` (mask → alfa) dan `.background` (warna di belakang). `MaskCodec` (CPU) untuk bilinear/union/invers/batas; `SubjectMasker` (Vision) dan `MagicWand` (isi banjir) menghasilkan mask; `CutoutStore` menyimpan hasil potong ke `Documents/Cutouts` (PNG + thumbnail 256 px).
+- **Foto sisipan (4c)**: `ObjectType.image` + `ImageSpec` (nama berkas aset, rasio, mode campur, lebar sebagai pecahan kanvas). Berkas disalin ke `assets/` proyek (maks 2048 px; PNG bila ada transparansi, JPEG bila tidak; orientasi EXIF sudah diterapkan). `ObjectRenderer.composite(_:over:assets:)` memakai Core Image: Normal = over; Kalikan = `CIMultiplyBlendMode`; Tambah = `CILinearDodgeBlendMode` di ruang sRGB (dibungkus `CILinearToSRGBToneCurve`/`CISRGBToneCurveToLinear`); Ganti = `CISourceOutCompositing` pada persegi foto lalu foto ditumpuk (bagian transparan melubangi), opasitas < 1 memakai `CIDissolveTransition`. Pratinjau di layar memakai `layer.compositingFilter` (`multiplyBlendMode`/`plusL`, dicoba terbaik) sehingga bisa sedikit berbeda dari hasil akhir; mode Ganti belum punya pratinjau khusus (tampil seperti Normal). Nama tombol Multiply di UI: "Kalikan" (karena "Gandakan" sudah berarti duplikat objek).
+- Pemicu CI: dorongan yang hanya mengubah `*.md` atau `docs/**` tidak lagi menjalankan build (`paths-ignore`); tag `v*` selalu membangun.
 
 ## Fase
 - [x] Langkah 0 — cek lingkungan dan tanya pengguna
 - [x] Fase 1 — kerangka hijau (run 51481980054; IPA tervalidasi)
 - [x] Fase 2 — inti editor (run 51483462303; 35 tes unit lolos)
 - [x] Fase 3 — alat Tahap 1 (run 51486336861; 81 tes unit lolos)
-- [ ] Fase 4 — alat Tahap 2 (sedang dikerjakan: 4a seleksi/mask)
+- [ ] Fase 4 — alat Tahap 2 (sedang dikerjakan)
+  - [x] 4a seleksi/mask (run 51536254841; 101 tes)
+  - [x] 4b potong latar + album Cutouts (run 51998730600; 127 tes)
+  - [ ] 4c objek gambar + mode campur (Normal/Kalikan/Tambah/Ganti) + penjelajah Cutouts — kode selesai 2026-12-29, menunggu CI
+  - [ ] 4d retouch (kuas warp, clone, kuas riwayat, mata merah)
+  - [ ] 4e transformasi lanjut (perspektif, regang, skala+putar)
+  - [ ] 4f warna lanjut (kurva, RGB, warna sorotan/tengah, bingkai polos, sudut membulat)
+  - [ ] 4g data foto (lokasi di peta, hapus geotag EXIF)
+  - [ ] 4h font kustom (.ttf/.otf dari Files)
+  - [ ] 4i pengaturan (format ekspor, ukuran impor, sembunyikan status bar, pan multi-sentuh, teks tanda tangan)
 - [ ] Fase 5 — poles dan uji
 - [ ] Fase 6 — rilis, README.md, INSTALL.md
 
 ## Pemeriksaan tanpa kompiler (dilakukan sebelum CI tersedia)
 - `Tools/check_swift.py` (di luar repo; keseimbangan kurung, tipe ganda, kunci `L()` tanpa terjemahan): 57 berkas Swift, 0 masalah (2026-12-22).
-- `python3 Tools/build_strings.py --check`: 330 kunci, 0 tanpa terjemahan.
+- `python3 Tools/build_strings.py --check`: 360 kunci, 0 tanpa terjemahan (setelah 4b).
 - Ulasan subagen independen (membaca kode seperti kompiler): Fase 1–2 selesai (1 LIKELY dan 3 UNSURE; sebagian diperbaiki). Ulasan berkas Fase 3 oleh subagen gagal tiga putaran (2026-12-20, 12-21, 12-22) karena batas pemakaian 5 jam akun gratis; tidak ada temuan yang berhasil dilaporkan. Pengganti: pemeriksaan ulang sendiri pada titik paling berisiko.
 - **Pemeriksaan ulang sendiri (2026-12-23)**: dibaca baris demi baris seperti kompiler: ObjectEditorView, PanelComponents, ObjectOverlay, CanvasView, PaintInput, EditorView, ObjectsPanel, BrushPanel, TransformPanel, EditorViewModel, ObjectRenderer, TextRenderer, BubbleRenderer, PaintRenderer, RenderEngine, Exporter. Hasil: tidak ada kesalahan kompilasi yang terlihat; dua perbaikan kecil (tombol "Selesai" untuk papan angka di panel Ubah Ukuran; salinan `let` sebelum thread latar di `saveNow`). Skrip tambahan `check_pen_calls.py` (di luar repo) memeriksa 494 panggilan StickerPen/StickerPath (nama dan jumlah argumen): 0 masalah; 68 stiker, 68 fungsi gambar, semua nama punya terjemahan Inggris. Belum diperiksa baris demi baris: StickerDrawingsA/B/C isi gambar, Tests Fase 3. Semua ini tetap tanpa kompiler; CI nanti yang menentukan.
 
 ## Masalah terbuka
 1. Runner arm64 GitHub kekurangan kapasitas (kabar resmi: tambahan kapasitas Mac direncanakan Januari 2027). Selama itu pakai `macos-26-intel`; label bisa diganti lewat input `runner` pada Run workflow. Runner Intel akan dipensiunkan GitHub pada 2027, perlu dicek ulang di Fase 6.
 2. Simulator iOS di runner Intel: tes unit lolos (Fase 2); tangkapan layar belum pernah saya lihat langsung.
-3. Belum diuji di iPhone sungguhan: semua gestur, kuas dengan tekanan, performa foto 12 MP, pemasangan lewat Sideloadly.
+3. Belum diuji di iPhone sungguhan: semua gestur, kuas dengan tekanan, performa foto 12 MP, pemasangan lewat Sideloadly. Khusus 4a/4b: pemisahan subjek Vision (`VNGenerateForegroundInstanceMaskRequest`, iOS 17+; cadangan `VNGeneratePersonSegmentationRequest`) hanya terbukti lolos kompilasi, tidak dijalankan di tes; kenyamanan tongkat ajaib dan kuas seleksi belum dirasakan di layar sentuh asli.
 4. (Selesai) Fase 3 langsung lolos kompilasi pada push pertama.
 5. Unduhan artifact dari sesi Claude diblokir proxy (host blob.core.windows.net); pengguna melihat artifact lewat halaman run di GitHub.
 
@@ -70,6 +85,10 @@ Terakhir diperbarui: 2026-12-24 14:30 (WIB)
 | 2 (fase-2) | https://github.com/ragtxx/FotoKu/actions/runs/51483462303 | **hijau**, 35 tes lolos |
 | 3 (fase-3) | https://github.com/ragtxx/FotoKu/actions/runs/51486336861 | **hijau**, 81 tes lolos |
 | 3 (main, hasil gabung) | https://github.com/ragtxx/FotoKu/actions/runs/51489102833 | **hijau** (IPA 2m30s; simulator 18m45s), Release `latest` diperbarui |
+| 4a (fase-4) | https://github.com/ragtxx/FotoKu/actions/runs/51536254841 | **hijau**, 101 tes lolos |
+| 4a (main, hasil gabung) | https://github.com/ragtxx/FotoKu/actions/runs/51538061345 | **hijau** |
+| 4b (fase-4) | https://github.com/ragtxx/FotoKu/actions/runs/51996265482 | gagal: 2 pernyataan di `testResizeKeepsCornerValues` (resize Quartz) |
+| 4b (fase-4, perbaikan) | https://github.com/ragtxx/FotoKu/actions/runs/51998730600 | **hijau**, 127 tes lolos (IPA 3m12s; simulator 21m49s) |
 
 ## Catatan lingkungan kerja Claude
 - Tidak ada Mac, Xcode, atau Swift di lingkungan Claude; kode tidak bisa dikompilasi lokal. Semua kompilasi lewat GitHub Actions; log dibaca dengan `gh run view <id> --log` (GraphQL diblokir: `gh release list/view` tidak jalan, pakai `gh api repos/ragtxx/FotoKu/...`).

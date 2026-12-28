@@ -8,6 +8,7 @@ enum ObjectEditorTab: String, Identifiable {
     case outline
     case shadow
     case bubble
+    case photo
     case position
 
     var id: String { return rawValue }
@@ -20,6 +21,7 @@ enum ObjectEditorTab: String, Identifiable {
         case .outline: return L("Garis")
         case .shadow: return L("Bayangan teks")
         case .bubble: return L("Balon")
+        case .photo: return L("Foto")
         case .position: return L("Posisi")
         }
     }
@@ -32,7 +34,7 @@ enum CommitMode {
     case manual     // dicatat oleh pemanggil (slider, kolom teks)
 }
 
-/// Editor untuk objek yang sedang dipilih: teks, balon, atau stiker.
+/// Editor untuk objek yang sedang dipilih: teks, balon, stiker, atau foto sisipan.
 struct ObjectEditorView: View {
     @ObservedObject var vm: EditorViewModel
     let id: UUID
@@ -56,6 +58,8 @@ struct ObjectEditorView: View {
                     ObjectEditorTab.color, ObjectEditorTab.position]
         case .sticker:
             return [ObjectEditorTab.position]
+        case .image:
+            return [ObjectEditorTab.photo, ObjectEditorTab.position]
         }
     }
 
@@ -386,6 +390,66 @@ struct ObjectEditorView: View {
         }
     }
 
+    private func blendTitle(_ blend: ImageBlend) -> String {
+        switch blend {
+        case .normal: return L("Normal")
+        case .multiply: return L("Kalikan")
+        case .add: return L("Tambah")
+        case .replace: return L("Ganti")
+        }
+    }
+
+    private func blendHint(_ blend: ImageBlend) -> String {
+        switch blend {
+        case .normal:
+            return L("Foto sisipan menutupi gambar di bawahnya.")
+        case .multiply:
+            return L("Warna dikalikan dengan gambar di bawahnya, hasilnya lebih gelap. Cocok untuk bayangan dan tekstur.")
+        case .add:
+            return L("Warna dijumlahkan dengan gambar di bawahnya, hasilnya lebih terang. Cocok untuk cahaya dan api.")
+        case .replace:
+            return L("Foto sisipan menimpa piksel di bawahnya, termasuk bagian yang transparan (jadi berlubang).")
+        }
+    }
+
+    private func setBlend(_ blend: ImageBlend) {
+        vm.updateObject(id: id) { o in
+            if var spec = o.image {
+                spec.blend = blend
+                o.image = spec
+            }
+        }
+        vm.commitPendingObjects(label: L("Ubah mode campur"))
+    }
+
+    private var photoTab: some View {
+        let current = vm.object(withID: id)?.image?.blend ?? ImageBlend.normal
+        return VStack(spacing: 8) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(ImageBlend.allCases, id: \.self) { blend in
+                        ChipButton(title: blendTitle(blend), active: current == blend) {
+                            setBlend(blend)
+                        }
+                    }
+                }
+                .padding(.horizontal, 12)
+            }
+            Text(blendHint(current))
+                .font(.footnote)
+                .foregroundStyle(Color.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+            if current != ImageBlend.normal {
+                Text(L("Pratinjau di layar bisa sedikit berbeda; hasil akhir dihitung saat Terapkan atau ekspor."))
+                    .font(.caption)
+                    .foregroundStyle(Color.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+            }
+        }
+    }
+
     private var rotationDegrees: Binding<Double> {
         return Binding<Double>(
             get: {
@@ -410,7 +474,7 @@ struct ObjectEditorView: View {
                       range: -180.0...180.0, displayScale: 1, onEditingChanged: sliderEnded)
             SliderRow(title: L("Transparansi"), value: objectBinding(\.opacity, 1.0, CommitMode.manual),
                       range: 0.1...1.0, onEditingChanged: sliderEnded)
-            if object.type == ObjectType.sticker {
+            if object.type == ObjectType.sticker || object.type == ObjectType.image {
                 HStack {
                     ChipButton(title: L("Cermin"), icon: "arrow.left.and.right.righttriangle.left.righttriangle.right",
                                active: vm.object(withID: id)?.flipX ?? false) {
@@ -445,6 +509,8 @@ struct ObjectEditorView: View {
             shadowTab
         case .bubble:
             bubbleTab
+        case .photo:
+            photoTab
         case .position:
             positionTab
         }

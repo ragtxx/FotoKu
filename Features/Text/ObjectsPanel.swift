@@ -1,12 +1,14 @@
 import SwiftUI
+import PhotosUI
 
 enum ObjectToolKind {
     case text
     case bubble
     case sticker
+    case photo
 }
 
-/// Panel bawah untuk alat Teks, Balon, dan Stiker. Bila ada objek terpilih, panel menampilkan
+/// Panel bawah untuk alat Teks, Balon, Stiker, dan Sisipkan (foto kedua). Bila ada objek terpilih, panel menampilkan
 /// editornya; bila tidak, panel menampilkan pilihan untuk menambah objek baru.
 struct ObjectsPanel: View {
     @ObservedObject var vm: EditorViewModel
@@ -30,7 +32,7 @@ struct ObjectsPanel: View {
     }
 }
 
-/// Pilihan untuk menambah teks, balon, atau stiker.
+/// Pilihan untuk menambah teks, balon, stiker, atau foto sisipan.
 struct ObjectAddView: View {
     @ObservedObject var vm: EditorViewModel
     let kind: ObjectToolKind
@@ -40,6 +42,9 @@ struct ObjectAddView: View {
     @ObservedObject private var settings = AppSettings.shared
     @State private var category: StickerCategory = StickerCategory.hats
     @State private var showEmoji = false
+    @State private var showPhotoPicker = false
+    @State private var pickerItem: PhotosPickerItem? = nil
+    @State private var showCutouts = false
 
     static let phrases: [String] = [
         "Happy Birthday!", "I Love You", "Selamat Ulang Tahun!", "Terima Kasih", "Selamat Pagi",
@@ -261,6 +266,65 @@ struct ObjectAddView: View {
         }
     }
 
+    // MARK: Foto sisipan
+
+    private func insertPicked(url: URL) {
+        vm.insertImage(from: url) { newID in
+            if let id = newID {
+                selectedID = id
+            }
+        }
+    }
+
+    private func insertCutout(_ item: CutoutItem) {
+        vm.insertImage(from: item.url) { newID in
+            if let id = newID {
+                selectedID = id
+            }
+        }
+    }
+
+    private var photoAdd: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 10) {
+                ChipButton(title: L("Pilih foto"), icon: "photo.on.rectangle", active: true) {
+                    showPhotoPicker = true
+                }
+                ChipButton(title: L("Album Cutouts"), icon: "scissors") {
+                    showCutouts = true
+                }
+                Spacer()
+            }
+            .padding(.horizontal, 16)
+            Text(L("Foto kedua atau potongan dari album Cutouts disisipkan sebagai objek. Geser, cubit, dan putar di kanvas; pilih mode campur setelah disisipkan."))
+                .font(.footnote)
+                .foregroundStyle(Color.secondary)
+                .padding(.horizontal, 16)
+        }
+        .photosPicker(isPresented: $showPhotoPicker, selection: $pickerItem, matching: .images)
+        .onChange(of: pickerItem) { newItem in
+            guard let item = newItem else { return }
+            pickerItem = nil
+            vm.isBusy = true
+            Task {
+                let file = try? await item.loadTransferable(type: PickedImageFile.self)
+                await MainActor.run {
+                    vm.isBusy = false
+                    if let f = file {
+                        insertPicked(url: f.url)
+                    } else {
+                        vm.noticeText = L("Foto tidak bisa dibuka. Coba foto lain.")
+                    }
+                }
+            }
+        }
+        .sheet(isPresented: $showCutouts) {
+            CutoutAlbumView { item in
+                insertCutout(item)
+            }
+        }
+    }
+
     // MARK: Badan
 
     private var doneRow: some View {
@@ -284,6 +348,8 @@ struct ObjectAddView: View {
                 bubbleAdd
             case .sticker:
                 stickerAdd
+            case .photo:
+                photoAdd
             }
             doneRow
         }

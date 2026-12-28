@@ -36,6 +36,9 @@ final class ObjectOverlayView: UIView, UIGestureRecognizerDelegate {
         }
     }
 
+    /// Pencari berkas aset proyek; dibutuhkan untuk menggambar foto sisipan.
+    var assets: AssetResolver?
+
     var onSelect: ((UUID?) -> Void)?
     /// Dipanggil setelah gestur selesai: objek hasil ubahan dan label riwayat.
     var onChange: ((CanvasObject, String) -> Void)?
@@ -219,7 +222,7 @@ final class ObjectOverlayView: UIView, UIGestureRecognizerDelegate {
     private func refreshItem(_ item: ObjectItemView, with object: CanvasObject) {
         let key = ObjectRenderer.contentKey(object)
         if item.contentKey != key || item.renderedWidth != canvasPixelWidth || item.image == nil {
-            if let image = ObjectRenderer.render(object, canvasWidth: canvasPixelWidth) {
+            if let image = ObjectRenderer.render(object, canvasWidth: canvasPixelWidth, pixelScale: 1.0, assets: assets) {
                 item.image = image
                 item.naturalSize = image.size
             }
@@ -238,6 +241,24 @@ final class ObjectOverlayView: UIView, UIGestureRecognizerDelegate {
         let s = CGFloat(object.scale)
         item.transform = CGAffineTransform(scaleX: s, y: s).rotated(by: CGFloat(object.rotation))
         item.alpha = CGFloat(object.opacity)
+        applyBlendLook(item, object)
+    }
+
+    /// Pratinjau mode campur foto sisipan lewat filter komposit Core Animation. Bila filter tidak
+    /// dikenal sistem, tampilan tetap normal; hasil akhir (Terapkan dan ekspor) dihitung Core Image.
+    private func applyBlendLook(_ item: ObjectItemView, _ object: CanvasObject) {
+        var name: String? = nil
+        if object.type == ObjectType.image, let spec = object.image {
+            switch spec.blend {
+            case .multiply: name = "multiplyBlendMode"
+            case .add: name = "plusL"
+            case .normal, .replace: name = nil
+            }
+        }
+        let current = item.layer.compositingFilter as? String
+        if current != name {
+            item.layer.compositingFilter = name
+        }
     }
 
     // MARK: Geometri

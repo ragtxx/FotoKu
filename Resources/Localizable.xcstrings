@@ -166,6 +166,17 @@
         }
       }
     },
+    "Album Cutouts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cutouts album"
+          }
+        }
+      }
+    },
     "Alis Tebal": {
       "extractionState": "manual",
       "localizations": {
@@ -397,6 +408,17 @@
         }
       }
     },
+    "Belum ada potongan di album.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No cutouts in the album yet."
+          }
+        }
+      }
+    },
     "Belum ada proyek": {
       "extractionState": "manual",
       "localizations": {
@@ -514,6 +536,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Create"
+          }
+        }
+      }
+    },
+    "Buat potongan dengan alat Potong latar, lalu pilih Simpan ke Cutouts.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make a cutout with the Cut out tool, then choose Save to Cutouts."
           }
         }
       }
@@ -947,6 +980,17 @@
         }
       }
     },
+    "Foto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo"
+          }
+        }
+      }
+    },
     "Foto 4:3": {
       "extractionState": "manual",
       "localizations": {
@@ -980,6 +1024,39 @@
         }
       }
     },
+    "Foto kedua atau potongan dari album Cutouts disisipkan sebagai objek. Geser, cubit, dan putar di kanvas; pilih mode campur setelah disisipkan.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A second photo or a cutout from the Cutouts album is inserted as an object. Drag, pinch and rotate on the canvas; choose a blend mode after inserting."
+          }
+        }
+      }
+    },
+    "Foto sisipan menimpa piksel di bawahnya, termasuk bagian yang transparan (jadi berlubang).": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The inserted photo overwrites the pixels beneath it, including its transparent parts (which become holes)."
+          }
+        }
+      }
+    },
+    "Foto sisipan menutupi gambar di bawahnya.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The inserted photo covers the picture beneath it."
+          }
+        }
+      }
+    },
     "Foto tidak bisa dibuka. Coba foto lain.": {
       "extractionState": "manual",
       "localizations": {
@@ -987,6 +1064,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "The photo could not be opened. Try another one."
+          }
+        }
+      }
+    },
+    "Foto tidak bisa disisipkan. Coba foto lain.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The photo could not be inserted. Try another photo."
           }
         }
       }
@@ -1031,6 +1119,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Duplicate object"
+          }
+        }
+      }
+    },
+    "Ganti": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace"
           }
         }
       }
@@ -1218,6 +1317,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delete object"
+          }
+        }
+      }
+    },
+    "Hapus potongan ini dari album?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this cutout from the album?"
           }
         }
       }
@@ -1530,6 +1640,17 @@
         }
       }
     },
+    "Kalikan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Multiply"
+          }
+        }
+      }
+    },
     "Kamera": {
       "extractionState": "manual",
       "localizations": {
@@ -1724,6 +1845,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tap the + button to pick a photo from your library, take a photo, or create a blank canvas."
+          }
+        }
+      }
+    },
+    "Ketuk untuk menyisipkan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to insert"
           }
         }
       }
@@ -2234,6 +2366,17 @@
         }
       }
     },
+    "Normal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        }
+      }
+    },
     "OK": {
       "extractionState": "manual",
       "localizations": {
@@ -2454,6 +2597,17 @@
         }
       }
     },
+    "Pilih foto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose photo"
+          }
+        }
+      }
+    },
     "Pilih subjek dulu: otomatis, atau lewat Rapikan seleksi. Ekspor PNG agar latar tetap transparan.": {
       "extractionState": "manual",
       "localizations": {
@@ -2564,6 +2718,17 @@
         }
       }
     },
+    "Potongan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cutout"
+          }
+        }
+      }
+    },
     "Potongan disimpan di album Cutouts.": {
       "extractionState": "manual",
       "localizations": {
@@ -2593,6 +2758,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Portrait 4:5"
+          }
+        }
+      }
+    },
+    "Pratinjau di layar bisa sedikit berbeda; hasil akhir dihitung saat Terapkan atau ekspor.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The on-screen preview may differ slightly; the final result is computed on Apply or export."
           }
         }
       }
@@ -3121,6 +3297,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "See-through"
+          }
+        }
+      }
+    },
+    "Sisipkan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insert"
+          }
+        }
+      }
+    },
+    "Sisipkan foto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insert photo"
           }
         }
       }
@@ -3686,6 +3884,17 @@
         }
       }
     },
+    "Tutup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        }
+      }
+    },
     "Ubah": {
       "extractionState": "manual",
       "localizations": {
@@ -3704,6 +3913,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Edit bubble"
+          }
+        }
+      }
+    },
+    "Ubah mode campur": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change blend mode"
           }
         }
       }
@@ -3902,6 +4122,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shadow color"
+          }
+        }
+      }
+    },
+    "Warna dijumlahkan dengan gambar di bawahnya, hasilnya lebih terang. Cocok untuk cahaya dan api.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colors are added to the picture beneath, so the result is brighter. Good for light and fire."
+          }
+        }
+      }
+    },
+    "Warna dikalikan dengan gambar di bawahnya, hasilnya lebih gelap. Cocok untuk bayangan dan tekstur.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colors are multiplied with the picture beneath, so the result is darker. Good for shadows and textures."
           }
         }
       }

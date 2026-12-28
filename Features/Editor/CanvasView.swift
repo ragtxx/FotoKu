@@ -203,6 +203,8 @@ struct CanvasView: UIViewRepresentable {
     var selectionOverlay: UIImage? = nil
     /// Tongkat ajaib aktif: ketukan (bukan coretan) dikirim lewat `onWandTap`.
     var wandMode: Bool = false
+    /// Pencari berkas aset proyek (untuk menggambar foto sisipan di lapisan objek).
+    var assets: AssetResolver? = nil
 
     var onSelect: ((UUID?) -> Void)? = nil
     var onObjectChange: ((CanvasObject, String) -> Void)? = nil
@@ -224,6 +226,7 @@ struct CanvasView: UIViewRepresentable {
         overlay.interactive = objectsInteractive && !objectsHidden
         overlay.onSelect = onSelect
         overlay.onChange = onObjectChange
+        overlay.assets = assets
         overlay.update(objects: objects, selectedID: selectedID)
 
         let paint = uiView.paintInput

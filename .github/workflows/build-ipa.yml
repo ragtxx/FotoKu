@@ -7,6 +7,10 @@ on:
   push:
     branches: ["**"]
     tags: ["v*"]
+    # Perubahan yang hanya menyentuh dokumen tidak perlu membangun ulang (build ±20 menit).
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
   workflow_dispatch:
     inputs:
       release_tag:

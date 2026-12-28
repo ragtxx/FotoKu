@@ -10,6 +10,7 @@ enum EditorTool: Equatable {
     case text
     case bubble
     case sticker
+    case photo
     case brush
     case selection
     case cutout
@@ -77,6 +78,7 @@ struct EditorView: View {
         case .text: return ObjectToolKind.text
         case .bubble: return ObjectToolKind.bubble
         case .sticker: return ObjectToolKind.sticker
+        case .photo: return ObjectToolKind.photo
         default: return nil
         }
     }
@@ -139,6 +141,9 @@ struct EditorView: View {
                 }
                 ToolButton(icon: "face.smiling", title: L("Stiker")) {
                     openObjectTool(EditorTool.sticker)
+                }
+                ToolButton(icon: "photo.badge.plus", title: L("Sisipkan")) {
+                    openObjectTool(EditorTool.photo)
                 }
                 ToolButton(icon: "paintbrush.pointed", title: L("Kuas")) {
                     tool = EditorTool.brush
@@ -206,6 +211,10 @@ struct EditorView: View {
             ObjectsPanel(vm: vm, kind: ObjectToolKind.sticker, selectedID: $selectedObjectID) {
                 closeObjectTool()
             }
+        case .photo:
+            ObjectsPanel(vm: vm, kind: ObjectToolKind.photo, selectedID: $selectedObjectID) {
+                closeObjectTool()
+            }
         case .brush:
             BrushPanel(vm: vm, brush: $brush) {
                 tool = EditorTool.none
@@ -239,6 +248,7 @@ struct EditorView: View {
             brush: tool == EditorTool.selection ? selectionBrush : brush,
             selectionOverlay: vm.selectionOverlay,
             wandMode: tool == EditorTool.selection && wandOn,
+            assets: vm.assetResolver,
             onSelect: { id in
                 selectedObjectID = id
             },
