@@ -656,15 +656,18 @@ final class RetouchTests: XCTestCase {
 
     func testWarpIsLimitedBySelection() {
         let image = whiteBlockOnBlack()
-        var step = rtWarpStep(rtStroke([(0.45, 0.5), (0.55, 0.5)], size: 0.3), mode: WarpMode.push)
-        // Seleksi hanya mencakup separuh atas gambar.
+        // Dorongan di baris 5 (kuas berjari-jari 30 piksel).
+        var step = rtWarpStep(rtStroke([(0.45, 0.05), (0.55, 0.05)], size: 0.3), mode: WarpMode.push)
+        // Seleksi: lingkaran berjari-jari 10 piksel di sekitar (100, 5).
         var sel = SelectionSpec()
-        sel.strokes = [rtStroke([(0.5, 0.0), (0.5, 0.25)], size: 1.0)]
+        sel.strokes = [rtStroke([(0.5, 0.05)], size: 0.1)]
         step.selection = sel
         let out = RenderEngine.shared.applyStep(step, to: image, assets: nil)
-        // Baris 50 (tengah) ada di luar seleksi: tidak berubah.
-        XCTAssertGreaterThan(rtPixel(out, 95, 50).r, 240)
-        XCTAssertLessThan(rtPixel(out, 114, 50).r, 15)
+        // Di dalam seleksi: blok didorong pergi.
+        XCTAssertLessThan(rtPixel(out, 100, 5).r, 40)
+        // Di luar seleksi walau masih di jangkauan kuas: tetap seperti semula.
+        XCTAssertLessThan(rtPixel(out, 114, 5).r, 15)
+        XCTAssertGreaterThan(rtPixel(out, 95, 25).r, 240)
     }
 
     func testRenderUsesWarpCacheAndNotStaleResults() {
