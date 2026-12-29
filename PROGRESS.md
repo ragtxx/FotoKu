@@ -1,6 +1,6 @@
 # PROGRESS — FotoKu (editor foto ala PicSay Pro untuk iPhone)
 
-Terakhir diperbarui: 2026-12-27 08:40 (WIB)
+Terakhir diperbarui: 2026-12-29 03:20 (WIB)
 
 ## Posisi sekarang
 - **GitHub tersambung** sejak 2026-12-23 21:29 WIB (pengguna menjawab "sudah"). Repo publik: https://github.com/ragtxx/FotoKu (akun `ragtxx`). Remote lokal `origin` = `https://github.com/ragtxx/fotoku` (nama huruf kecil, dialihkan GitHub).
@@ -11,7 +11,8 @@ Terakhir diperbarui: 2026-12-27 08:40 (WIB)
 - **Panduan install**: `INSTALL.md` ditulis 2026-12-22 setelah dicek ke situs resmi; tautan repo/Release nyata sudah diisi (2026-12-24); dicek ulang lagi di Fase 6.
 - **Fase 4a — HIJAU** (seleksi/mask untuk warna, efek, distorsi): run cabang https://github.com/ragtxx/FotoKu/actions/runs/51536254841 (101 tes, 0 gagal) dan run `main` https://github.com/ragtxx/FotoKu/actions/runs/51538061345.
 - **Fase 4b — HIJAU** (potong latar: subjek otomatis Vision, tongkat ajaib, hapus latar, warna latar, simpan ke album Cutouts): run pertama https://github.com/ragtxx/FotoKu/actions/runs/51996265482 gagal pada 2 pernyataan tes (`MaskCodec.resized` berbasis Quartz menghasilkan mask putih penuh untuk sumber 2×2; diganti bilinear buatan sendiri), run perbaikan https://github.com/ragtxx/FotoKu/actions/runs/51998730600 hijau (**127 tes, 0 gagal**; IPA 3m12s, simulator 21m49s). Hasil gabung ke `main`: https://github.com/ragtxx/FotoKu/actions/runs/52038452574 **hijau** (18m30s), Release `latest` diperbarui.
-- Langkah berikutnya: **Fase 4c** (sisipkan foto kedua / potongan Cutouts sebagai objek gambar + mode campur Normal/Kalikan/Tambah/Ganti + penjelajah album Cutouts) → retouch → transformasi lanjut → warna lanjut → data foto → font kustom → pengaturan (satu push per kelompok) → Fase 5 → Fase 6.
+- **Fase 4c — HIJAU** (foto sisipan + mode campur + album Cutouts): run cabang https://github.com/ragtxx/FotoKu/actions/runs/52370643627 (**158 tes, 0 gagal**; IPA dan simulator lolos) dan run `main` https://github.com/ragtxx/FotoKu/actions/runs/52374896148 **hijau**, Release `latest` diperbarui.
+- Langkah berikutnya: retouch → transformasi lanjut → warna lanjut → data foto → font kustom → pengaturan (satu push per kelompok) → Fase 5 → Fase 6.
 
 ## Jawaban pengguna (Langkah 0)
 | Kolom | Jawaban |
@@ -53,7 +54,7 @@ Terakhir diperbarui: 2026-12-27 08:40 (WIB)
 - [ ] Fase 4 — alat Tahap 2 (sedang dikerjakan)
   - [x] 4a seleksi/mask (run 51536254841; 101 tes)
   - [x] 4b potong latar + album Cutouts (run 51998730600; 127 tes)
-  - [ ] 4c objek gambar + mode campur (Normal/Kalikan/Tambah/Ganti) + penjelajah Cutouts — kode selesai 2026-12-29, menunggu CI
+  - [x] 4c objek gambar + mode campur (Normal/Kalikan/Tambah/Ganti) + penjelajah Cutouts (run 52370643627; 158 tes)
   - [ ] 4d retouch (kuas warp, clone, kuas riwayat, mata merah)
   - [ ] 4e transformasi lanjut (perspektif, regang, skala+putar)
   - [ ] 4f warna lanjut (kurva, RGB, warna sorotan/tengah, bingkai polos, sudut membulat)
@@ -89,6 +90,9 @@ Terakhir diperbarui: 2026-12-27 08:40 (WIB)
 | 4a (main, hasil gabung) | https://github.com/ragtxx/FotoKu/actions/runs/51538061345 | **hijau** |
 | 4b (fase-4) | https://github.com/ragtxx/FotoKu/actions/runs/51996265482 | gagal: 2 pernyataan di `testResizeKeepsCornerValues` (resize Quartz) |
 | 4b (fase-4, perbaikan) | https://github.com/ragtxx/FotoKu/actions/runs/51998730600 | **hijau**, 127 tes lolos (IPA 3m12s; simulator 21m49s) |
+| 4b (main, hasil gabung) | https://github.com/ragtxx/FotoKu/actions/runs/52038452574 | **hijau** (18m30s) |
+| 4c (fase-4) | https://github.com/ragtxx/FotoKu/actions/runs/52370643627 | **hijau**, 158 tes lolos |
+| 4c (main, hasil gabung) | https://github.com/ragtxx/FotoKu/actions/runs/52374896148 | **hijau** |
 
 ## Catatan lingkungan kerja Claude
 - Tidak ada Mac, Xcode, atau Swift di lingkungan Claude; kode tidak bisa dikompilasi lokal. Semua kompilasi lewat GitHub Actions; log dibaca dengan `gh run view <id> --log` (GraphQL diblokir: `gh release list/view` tidak jalan, pakai `gh api repos/ragtxx/FotoKu/...`).
