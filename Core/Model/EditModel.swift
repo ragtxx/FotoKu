@@ -241,6 +241,39 @@ struct CanvasObject: Codable, Equatable, Identifiable {
     var image: ImageSpec? = nil
 }
 
+// MARK: - Retouch
+
+/// Cara kuas warp bekerja.
+enum WarpMode: String, Codable, CaseIterable {
+    case push      // dorong: bagian foto mengikuti arah seretan jari
+    case grow      // kembang: membesarkan bagian di bawah kuas
+    case shrink    // kempis: mengecilkan bagian di bawah kuas
+}
+
+/// Satu titik mata merah: pusat (0...1, y ke bawah) dan jari-jari (pecahan sisi terpendek gambar).
+struct RedEyeSpot: Codable, Equatable {
+    var x: Double
+    var y: Double
+    var radius: Double = 0.03
+}
+
+/// Parameter langkah retouch. Koordinat dinormalisasi terhadap bingkai gambar (y ke bawah).
+struct RetouchSpec: Codable, Equatable {
+    /// Coretan kuas (klon, kuas riwayat, warp). `size` = diameter, pecahan lebar gambar.
+    var strokes: [StrokeSpec] = []
+    /// Kekuatan langkah, 0...1.
+    var strength: Double = 1.0
+    /// Klon: (titik sumber - titik tujuan), dibagi lebar (x) dan tinggi (y) gambar.
+    var offsetX: Double = 0
+    var offsetY: Double = 0
+    /// Kuas riwayat: gambar sumber = hasil setelah sekian langkah pertama (0 = foto asli).
+    var sourceStepCount: Int = 0
+    /// Warp: cara kerja kuas.
+    var warpMode: WarpMode = WarpMode.push
+    /// Mata merah: titik-titik yang diperbaiki.
+    var spots: [RedEyeSpot] = []
+}
+
 // MARK: - Langkah
 
 enum StepKind: String, Codable {
@@ -257,6 +290,10 @@ enum StepKind: String, Codable {
     case bake
     case cutout        // bagian di luar seleksi dibuat transparan
     case background    // area transparan diisi warna
+    case clone         // salin bagian foto lain ke area yang dilukis
+    case historyPaint  // pulihkan area yang dilukis ke keadaan beberapa langkah sebelumnya
+    case warp          // geser, kembangkan, atau kempiskan bagian foto dengan kuas
+    case redEye        // perbaiki mata merah di titik yang diketuk
 }
 
 /// Satu langkah pada daftar operasi. Hanya satu muatan yang terisi sesuai `kind`.
@@ -281,6 +318,8 @@ struct EditStep: Codable, Equatable, Identifiable {
     var selection: SelectionSpec? = nil
     /// Warna isian (langkah `background`).
     var fill: RGBAColor? = nil
+    /// Parameter retouch (langkah `clone`, `historyPaint`, `warp`, `redEye`).
+    var retouch: RetouchSpec? = nil
 }
 
 extension EditStep {
@@ -365,10 +404,17 @@ extension EditStep {
         return s
     }
 
+    /// Langkah retouch (klon, kuas riwayat, warp, mata merah).
+    static func retouching(_ kind: StepKind, _ spec: RetouchSpec) -> EditStep {
+        var s = EditStep(kind: kind)
+        s.retouch = spec
+        return s
+    }
+
     /// Langkah yang efeknya boleh dibatasi ke area terpilih.
     var isMaskable: Bool {
         switch kind {
-        case .adjust, .effect, .distort:
+        case .adjust, .effect, .distort, .clone, .historyPaint, .warp, .redEye:
             return true
         default:
             return false

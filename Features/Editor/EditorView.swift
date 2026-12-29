@@ -14,6 +14,7 @@ enum EditorTool: Equatable {
     case brush
     case selection
     case cutout
+    case retouch
 }
 
 /// Tombol alat pada bilah bawah.
@@ -54,6 +55,7 @@ struct EditorView: View {
     @State private var selectionBrush = EditorView.makeSelectionBrush()
     @State private var wandOn = false
     @State private var wandTolerance = 0.3
+    @State private var retouch = RetouchSettings()
 
     /// Kuas awal untuk melukis seleksi: tepi agak lembut, tanpa tekanan.
     static func makeSelectionBrush() -> BrushSettings {
@@ -86,7 +88,7 @@ struct EditorView: View {
     /// Zoom dan geser kanvas hanya saat alat tidak memakai sentuhan kanvas untuk hal lain.
     private var zoomAllowed: Bool {
         switch tool {
-        case .none, .adjust, .effects, .distort, .brush, .selection, .cutout:
+        case .none, .adjust, .effects, .distort, .brush, .selection, .cutout, .retouch:
             return true
         default:
             return false
@@ -147,6 +149,9 @@ struct EditorView: View {
                 }
                 ToolButton(icon: "paintbrush.pointed", title: L("Kuas")) {
                     tool = EditorTool.brush
+                }
+                ToolButton(icon: "bandage", title: L("Retus")) {
+                    tool = EditorTool.retouch
                 }
                 if vm.hasLiveItems {
                     ToolButton(icon: "checkmark.circle", title: L("Terapkan")) {
@@ -229,6 +234,10 @@ struct EditorView: View {
             }, onClose: {
                 tool = EditorTool.none
             })
+        case .retouch:
+            RetouchPanel(vm: vm, settings: $retouch) {
+                tool = EditorTool.none
+            }
         case .none:
             bottomBar
         }
@@ -244,11 +253,12 @@ struct EditorView: View {
             selectedID: selectedObjectID,
             objectsInteractive: objectKind != nil,
             objectsHidden: tool == EditorTool.crop || tool == EditorTool.transform,
-            brushActive: tool == EditorTool.brush || tool == EditorTool.selection,
-            brush: tool == EditorTool.selection ? selectionBrush : brush,
+            brushActive: tool == EditorTool.brush || tool == EditorTool.selection || tool == EditorTool.retouch,
+            brush: activeBrush,
             selectionOverlay: vm.selectionOverlay,
-            wandMode: tool == EditorTool.selection && wandOn,
+            wandMode: (tool == EditorTool.selection && wandOn) || (tool == EditorTool.retouch && retouch.usesTap),
             assets: vm.assetResolver,
+            markerPoint: (tool == EditorTool.retouch && retouch.mode == RetouchMode.clone) ? vm.cloneSource : nil,
             onSelect: { id in
                 selectedObjectID = id
             },
@@ -261,13 +271,57 @@ struct EditorView: View {
             onStroke: { stroke in
                 if tool == EditorTool.selection {
                     vm.addSelectionStroke(stroke)
+                } else if tool == EditorTool.retouch {
+                    handleRetouchStroke(stroke)
                 } else {
                     vm.addStroke(stroke)
                 }
             },
             onWandTap: { point in
-                vm.magicWand(at: point, tolerance: wandTolerance)
+                if tool == EditorTool.retouch {
+                    handleRetouchTap(point)
+                } else {
+                    vm.magicWand(at: point, tolerance: wandTolerance)
+                }
             })
+    }
+
+    /// Kuas yang dipakai kanvas menurut alat yang aktif.
+    private var activeBrush: BrushSettings {
+        switch tool {
+        case .selection: return selectionBrush
+        case .retouch: return retouch.brush
+        default: return brush
+        }
+    }
+
+    /// Coretan jari pada alat Retus.
+    private func handleRetouchStroke(_ stroke: StrokeSpec) {
+        switch retouch.mode {
+        case RetouchMode.clone:
+            vm.addCloneStroke(stroke, strength: retouch.strength)
+        case RetouchMode.history:
+            vm.addHistoryStroke(stroke, sourceCount: retouch.historySourceCount, strength: retouch.strength)
+        case RetouchMode.warp:
+            vm.addWarpStroke(stroke, mode: retouch.warpMode, strength: retouch.warpStrength)
+        case RetouchMode.redEye:
+            break
+        }
+    }
+
+    /// Ketukan pada alat Retus: memilih sumber klon atau memperbaiki mata merah.
+    private func handleRetouchTap(_ point: CGPoint) {
+        switch retouch.mode {
+        case RetouchMode.clone:
+            if retouch.pickingSource {
+                vm.chooseCloneSource(point)
+                retouch.pickingSource = false
+            }
+        case RetouchMode.redEye:
+            vm.addRedEye(at: point, radius: retouch.redEyeRadius)
+        case RetouchMode.history, RetouchMode.warp:
+            break
+        }
     }
 
     private var noticeBinding: Binding<Bool> {
@@ -384,6 +438,12 @@ struct EditorView: View {
             vm.setSelectionOverlayVisible(newTool == EditorTool.selection || newTool == EditorTool.cutout)
             if newTool != EditorTool.selection {
                 wandOn = false
+            }
+            if newTool == EditorTool.retouch {
+                retouch.pickingSource = (retouch.mode == RetouchMode.clone && vm.cloneSource == nil)
+            } else {
+                retouch.pickingSource = false
+                vm.resetCloneSource()
             }
         }
         .alert(L("Info"), isPresented: noticeBinding) {

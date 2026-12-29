@@ -826,6 +826,17 @@
         }
       }
     },
+    "Dorong": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push"
+          }
+        }
+      }
+    },
     "Dua Hati": {
       "extractionState": "manual",
       "localizations": {
@@ -1783,6 +1794,17 @@
         }
       }
     },
+    "Kembang": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enlarge"
+          }
+        }
+      }
+    },
     "Kembang Api": {
       "extractionState": "manual",
       "localizations": {
@@ -1790,6 +1812,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fireworks"
+          }
+        }
+      }
+    },
+    "Kempis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shrink"
           }
         }
       }
@@ -1827,6 +1860,28 @@
         }
       }
     },
+    "Ketuk atau seret untuk membesarkan bagian foto.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap or drag to enlarge parts of the photo."
+          }
+        }
+      }
+    },
+    "Ketuk atau seret untuk mengecilkan bagian foto.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap or drag to shrink parts of the photo."
+          }
+        }
+      }
+    },
     "Ketuk bagian foto yang ingin dipilih.": {
       "extractionState": "manual",
       "localizations": {
@@ -1834,6 +1889,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tap the part of the photo you want to select."
+          }
+        }
+      }
+    },
+    "Ketuk bagian foto yang ingin disalin.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the part of the photo you want to copy."
+          }
+        }
+      }
+    },
+    "Ketuk mata yang merah. Atur ukuran lingkaran dengan penggeser.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the red eye. Set the size of the circle with the slider."
           }
         }
       }
@@ -1900,6 +1977,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Left"
+          }
+        }
+      }
+    },
+    "Klon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clone"
           }
         }
       }
@@ -1999,6 +2087,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gray brush"
+          }
+        }
+      }
+    },
+    "Kuas riwayat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History brush"
           }
         }
       }
@@ -2168,6 +2267,28 @@
         }
       }
     },
+    "Lukis di tempat lain untuk menempelkan hasil salinan.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paint somewhere else to paste the copy."
+          }
+        }
+      }
+    },
+    "Lukis untuk mengembalikan bagian foto ke keadaan yang dipilih.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paint to restore parts of the photo to the chosen state."
+          }
+        }
+      }
+    },
     "Luruskan": {
       "extractionState": "manual",
       "localizations": {
@@ -2208,6 +2329,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Googly Eyes"
+          }
+        }
+      }
+    },
+    "Mata merah": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red eye"
           }
         }
       }
@@ -2384,6 +2516,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "OK"
+          }
+        }
+      }
+    },
+    "Objek": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objects"
           }
         }
       }
@@ -2619,6 +2762,28 @@
         }
       }
     },
+    "Pilih sumber": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose source"
+          }
+        }
+      }
+    },
+    "Pilih titik sumber dulu: ketuk bagian foto yang ingin disalin.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a source point first: tap the part of the photo you want to copy."
+          }
+        }
+      }
+    },
     "Pita Judul": {
       "extractionState": "manual",
       "localizations": {
@@ -2839,6 +3004,17 @@
         }
       }
     },
+    "Pulihkan dari:": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore from:"
+          }
+        }
+      }
+    },
     "Pusaran": {
       "extractionState": "manual",
       "localizations": {
@@ -3004,6 +3180,17 @@
         }
       }
     },
+    "Retus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retouch"
+          }
+        }
+      }
+    },
     "Riwayat": {
       "extractionState": "manual",
       "localizations": {
@@ -3011,6 +3198,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "History"
+          }
+        }
+      }
+    },
+    "Riwayat ini tidak bisa dipakai karena foto sudah dipotong, diputar, atau dicerminkan sesudahnya.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This history state can't be used because the photo was cropped, rotated, or mirrored afterwards."
           }
         }
       }
@@ -3187,6 +3385,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sepia"
+          }
+        }
+      }
+    },
+    "Seret jari untuk mendorong bagian foto.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to push parts of the photo."
           }
         }
       }
@@ -3708,6 +3917,17 @@
         }
       }
     },
+    "Tidak ada riwayat yang bisa dipakai (foto sudah dipotong, diputar, atau dicerminkan).": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No history can be used (the photo has been cropped, rotated, or mirrored)."
+          }
+        }
+      }
+    },
     "Tinggi": {
       "extractionState": "manual",
       "localizations": {
@@ -3994,6 +4214,17 @@
         }
       }
     },
+    "Ukuran mata": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eye size"
+          }
+        }
+      }
+    },
     "Ukuran sendiri": {
       "extractionState": "manual",
       "localizations": {
@@ -4199,6 +4430,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Border color"
+          }
+        }
+      }
+    },
+    "Warp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warp"
+          }
+        }
+      }
+    },
+    "Warp: dorong": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warp: push"
+          }
+        }
+      }
+    },
+    "Warp: kembang": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warp: enlarge"
+          }
+        }
+      }
+    },
+    "Warp: kempis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warp: shrink"
           }
         }
       }

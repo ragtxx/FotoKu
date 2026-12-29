@@ -52,6 +52,10 @@ final class EditorViewModel: ObservableObject {
     @Published var isBusy = false
     /// Pesan singkat untuk pengguna (ditampilkan sebagai peringatan).
     @Published var noticeText: String? = nil
+    /// Titik sumber klon yang ditandai di kanvas (0...1, y ke bawah); nil = belum dipilih.
+    @Published var cloneSource: CGPoint? = nil
+    /// Selisih sumber - tujuan klon (0...1). Ditetapkan pada coretan pertama dan dipakai terus ("sejajar").
+    var cloneOffset: CGPoint? = nil
 
     private(set) var doc: ProjectDocument?
     private var history = HistoryStack(initial: EditState(), label: "Foto asli")

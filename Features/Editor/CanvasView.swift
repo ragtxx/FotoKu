@@ -9,6 +9,9 @@ final class ZoomCanvas: UIScrollView, UIScrollViewDelegate {
     let selectionView = UIImageView()
     let overlay = ObjectOverlayView(frame: CGRect.zero)
     let paintInput = PaintInputView(frame: CGRect.zero)
+    /// Cincin penanda di atas gambar (mis. titik sumber klon).
+    let markerView = UIView()
+    private var markerPoint: CGPoint? = nil
     private var lastImageSize = CGSize.zero
     private var lastBoundsSize = CGSize.zero
     private var doubleTapRecognizer: UITapGestureRecognizer?
@@ -61,6 +64,19 @@ final class ZoomCanvas: UIScrollView, UIScrollViewDelegate {
         paintInput.frame = imageView.bounds
         imageView.addSubview(paintInput)
 
+        markerView.bounds = CGRect(x: 0, y: 0, width: 30, height: 30)
+        markerView.backgroundColor = UIColor.clear
+        markerView.isUserInteractionEnabled = false
+        markerView.isHidden = true
+        markerView.layer.cornerRadius = 15
+        markerView.layer.borderWidth = 2
+        markerView.layer.borderColor = UIColor.white.cgColor
+        markerView.layer.shadowColor = UIColor.black.cgColor
+        markerView.layer.shadowOpacity = 0.6
+        markerView.layer.shadowRadius = 2
+        markerView.layer.shadowOffset = CGSize.zero
+        imageView.addSubview(markerView)
+
         let doubleTap = UITapGestureRecognizer(target: self, action: #selector(handleDoubleTap(_:)))
         doubleTap.numberOfTapsRequired = 2
         addGestureRecognizer(doubleTap)
@@ -103,6 +119,21 @@ final class ZoomCanvas: UIScrollView, UIScrollViewDelegate {
         selectionView.isHidden = (image == nil)
         // Coretan sementara tidak diperlukan lagi: lapisan seleksi yang baru sudah menggantikannya.
         paintInput.imageDidChange()
+    }
+
+    /// Menaruh cincin penanda di titik `point` (0...1, y ke bawah); nil = sembunyikan.
+    func setMarker(_ point: CGPoint?) {
+        markerPoint = point
+        layoutMarker()
+    }
+
+    private func layoutMarker() {
+        guard let p = markerPoint else {
+            markerView.isHidden = true
+            return
+        }
+        markerView.isHidden = false
+        markerView.center = CGPoint(x: p.x * imageView.bounds.width, y: p.y * imageView.bounds.height)
     }
 
     func setImage(_ image: UIImage?) {
@@ -152,6 +183,7 @@ final class ZoomCanvas: UIScrollView, UIScrollViewDelegate {
         paintInput.frame = imageView.bounds
         contentSize = size
         centerContent()
+        layoutMarker()
     }
 
     private func centerContent() {
@@ -205,6 +237,8 @@ struct CanvasView: UIViewRepresentable {
     var wandMode: Bool = false
     /// Pencari berkas aset proyek (untuk menggambar foto sisipan di lapisan objek).
     var assets: AssetResolver? = nil
+    /// Titik penanda (mis. sumber klon), 0...1 dengan y ke bawah; nil = tidak ada.
+    var markerPoint: CGPoint? = nil
 
     var onSelect: ((UUID?) -> Void)? = nil
     var onObjectChange: ((CanvasObject, String) -> Void)? = nil
@@ -220,6 +254,7 @@ struct CanvasView: UIViewRepresentable {
         uiView.brushMode = brushActive
         uiView.setImage(image)
         uiView.setSelectionOverlay(selectionOverlay)
+        uiView.setMarker(markerPoint)
 
         let overlay = uiView.overlay
         overlay.isHidden = objectsHidden
