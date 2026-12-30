@@ -46,6 +46,8 @@ extension EditorViewModel {
         case .historyPaint: return L("Kuas riwayat")
         case .warp: return L("Warp")
         case .redEye: return L("Mata merah")
+        case .perspective: return L("Perspektif")
+        case .scaleRotate: return L("Skala dan putar")
         }
     }
 

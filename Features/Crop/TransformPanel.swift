@@ -4,9 +4,13 @@ enum TransformMode {
     case rotate
     case resize
     case border
+    case perspective
+    case stretch
+    case scaleRotate
 }
 
-/// Panel "Ubah": putar bebas, ubah ukuran (lebar dan tinggi), dan perluas tepi.
+/// Panel "Ubah": putar bebas, ubah ukuran (lebar dan tinggi), perluas tepi, perspektif,
+/// regang, serta skala dan putar isi foto.
 struct TransformPanel: View {
     @ObservedObject var vm: EditorViewModel
     let onClose: () -> Void
@@ -14,6 +18,8 @@ struct TransformPanel: View {
     @State private var mode: TransformMode = TransformMode.rotate
     @State private var rotate = RotateFreeParams()
     @State private var border = BorderParams()
+    @State private var perspective = PerspectiveParams()
+    @State private var place = ScaleRotateParams()
     @State private var borderLinked = true
     @State private var newWidth = 0
     @State private var newHeight = 0
@@ -38,6 +44,18 @@ struct TransformPanel: View {
             vm.setPending(EditStep.adding(border: border))
         case .resize:
             vm.setPending(nil)
+        case .perspective:
+            if perspective.isIdentity {
+                vm.setPending(nil)
+            } else {
+                vm.setPending(EditStep.changingPerspective(perspective))
+            }
+        case .stretch, .scaleRotate:
+            if place.isIdentity {
+                vm.setPending(nil)
+            } else {
+                vm.setPending(EditStep.scalingAndRotating(place))
+            }
         }
     }
 
@@ -81,6 +99,33 @@ struct TransformPanel: View {
             get: { return border.color },
             set: { v in
                 border.color = v
+                refreshPreview()
+            })
+    }
+
+    private func perspectiveBinding(_ keyPath: WritableKeyPath<PerspectiveParams, Double>) -> Binding<Double> {
+        return Binding<Double>(
+            get: { return perspective[keyPath: keyPath] },
+            set: { v in
+                perspective[keyPath: keyPath] = v
+                refreshPreview()
+            })
+    }
+
+    private var autoCropBinding: Binding<Bool> {
+        return Binding<Bool>(
+            get: { return perspective.autoCrop },
+            set: { v in
+                perspective.autoCrop = v
+                refreshPreview()
+            })
+    }
+
+    private func placeBinding(_ keyPath: WritableKeyPath<ScaleRotateParams, Double>) -> Binding<Double> {
+        return Binding<Double>(
+            get: { return place[keyPath: keyPath] },
+            set: { v in
+                place[keyPath: keyPath] = v
                 refreshPreview()
             })
     }
@@ -167,6 +212,19 @@ struct TransformPanel: View {
             vm.commit(EditStep.adding(border: border), label: L("Perluas tepi"))
         case .resize:
             applyResize()
+        case .perspective:
+            if perspective.isIdentity {
+                vm.setPending(nil)
+            } else {
+                vm.commit(EditStep.changingPerspective(perspective), label: L("Perspektif"))
+            }
+        case .stretch, .scaleRotate:
+            if place.isIdentity {
+                vm.setPending(nil)
+            } else {
+                let label = mode == TransformMode.stretch ? L("Regang") : L("Skala dan putar")
+                vm.commit(EditStep.scalingAndRotating(place), label: label)
+            }
         }
         onClose()
     }
@@ -205,6 +263,16 @@ struct TransformPanel: View {
             }
             ChipButton(title: L("Perluas tepi"), icon: "square.dashed", active: mode == TransformMode.border) {
                 changeMode(TransformMode.border)
+            }
+            ChipButton(title: L("Perspektif"), icon: "perspective", active: mode == TransformMode.perspective) {
+                changeMode(TransformMode.perspective)
+            }
+            ChipButton(title: L("Regang"), icon: "arrow.left.and.right", active: mode == TransformMode.stretch) {
+                changeMode(TransformMode.stretch)
+            }
+            ChipButton(title: L("Skala dan putar"), icon: "crop.rotate",
+                       active: mode == TransformMode.scaleRotate) {
+                changeMode(TransformMode.scaleRotate)
             }
         }
         .padding(.horizontal, 12)
@@ -304,6 +372,40 @@ struct TransformPanel: View {
         }
     }
 
+    private var perspectiveContent: some View {
+        VStack(spacing: 8) {
+            SliderRow(title: L("Vertikal"), value: perspectiveBinding(\.vertical), range: -1.0...1.0)
+            SliderRow(title: L("Horizontal"), value: perspectiveBinding(\.horizontal), range: -1.0...1.0)
+            Toggle(L("Potong sudut kosong otomatis"), isOn: autoCropBinding)
+                .font(.footnote)
+                .padding(.horizontal, 16)
+            Text(L("Berguna untuk meluruskan gedung atau bidang yang tampak miring."))
+                .font(.caption)
+                .foregroundStyle(Color.secondary)
+                .padding(.horizontal, 16)
+        }
+    }
+
+    private var stretchContent: some View {
+        VStack(spacing: 8) {
+            FactorSliderRow(title: L("Lebar"), value: placeBinding(\.stretchX), range: 0.25...4.0)
+            FactorSliderRow(title: L("Tinggi"), value: placeBinding(\.stretchY), range: 0.25...4.0)
+            Text(L("Isi foto diregangkan di dalam bingkai yang sama. Bagian kosong menjadi transparan."))
+                .font(.caption)
+                .foregroundStyle(Color.secondary)
+                .padding(.horizontal, 16)
+        }
+    }
+
+    private var scaleRotateContent: some View {
+        VStack(spacing: 8) {
+            FactorSliderRow(title: L("Skala"), value: placeBinding(\.scale), range: 0.25...4.0)
+            SliderRow(title: L("Sudut"), value: placeBinding(\.angle), range: -180.0...180.0, displayScale: 1)
+            SliderRow(title: L("Kiri-kanan"), value: placeBinding(\.offsetX), range: -0.5...0.5)
+            SliderRow(title: L("Atas-bawah"), value: placeBinding(\.offsetY), range: -0.5...0.5)
+        }
+    }
+
     @ViewBuilder
     private var content: some View {
         switch mode {
@@ -313,6 +415,12 @@ struct TransformPanel: View {
             resizeContent
         case .border:
             borderContent
+        case .perspective:
+            perspectiveContent
+        case .stretch:
+            stretchContent
+        case .scaleRotate:
+            scaleRotateContent
         }
     }
 
@@ -325,6 +433,8 @@ struct TransformPanel: View {
             Button(L("Atur ulang")) {
                 rotate = RotateFreeParams()
                 border = BorderParams()
+                perspective = PerspectiveParams()
+                place = ScaleRotateParams()
                 loadSize()
                 refreshPreview()
             }
@@ -358,5 +468,38 @@ struct TransformPanel: View {
                 loadSize()
             }
         }
+    }
+}
+
+/// Baris slider untuk faktor pengali (1,00× = ukuran semula). Geseran dibuat logaritmik supaya
+/// memperkecil dan memperbesar terasa seimbang, dan menempel ke 1,00× saat mendekati.
+struct FactorSliderRow: View {
+    let title: String
+    @Binding var value: Double
+    let range: ClosedRange<Double>
+
+    private var logValue: Binding<Double> {
+        return Binding<Double>(
+            get: { return log2(max(value, 0.0001)) },
+            set: { v in
+                var factor = pow(2.0, v)
+                if abs(factor - 1.0) < 0.03 { factor = 1.0 }
+                value = factor
+            })
+    }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(title)
+                .font(.footnote)
+                .frame(minWidth: 72, alignment: .leading)
+            Slider(value: logValue, in: log2(range.lowerBound)...log2(range.upperBound))
+                .accessibilityLabel(Text(title))
+            Text(String(format: "%.2f×", value))
+                .font(.footnote.monospacedDigit())
+                .foregroundStyle(Color.secondary)
+                .frame(minWidth: 52, alignment: .trailing)
+        }
+        .padding(.horizontal, 16)
     }
 }

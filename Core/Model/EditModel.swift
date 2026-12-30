@@ -93,6 +93,38 @@ struct BorderParams: Codable, Equatable {
     var color: RGBAColor = RGBAColor.white
 }
 
+/// Perspektif: sisi foto dipersempit seperti dilihat dari sudut (mis. meluruskan gedung yang
+/// tampak miring). Semua sudut hanya bergeser ke dalam, jadi hasilnya tidak pernah keluar bingkai.
+struct PerspectiveParams: Codable, Equatable {
+    /// -1...1. Positif: sisi atas menyempit. Negatif: sisi bawah menyempit.
+    var vertical: Double = 0
+    /// -1...1. Positif: sisi kiri menyempit. Negatif: sisi kanan menyempit.
+    var horizontal: Double = 0
+    /// Potong otomatis sudut yang kosong (hasilnya tetap berperbandingan sama dengan foto semula).
+    var autoCrop: Bool = true
+
+    var isIdentity: Bool {
+        return abs(vertical) < 0.0005 && abs(horizontal) < 0.0005
+    }
+}
+
+/// Skala, regang, putar, dan geser isi foto di dalam bingkai yang sama (ukuran foto tidak berubah).
+/// Bagian yang tidak tertutup isi menjadi transparan; bagian yang keluar bingkai terpotong.
+struct ScaleRotateParams: Codable, Equatable {
+    var scale: Double = 1          // 0.25...4, sama ke semua arah
+    var stretchX: Double = 1       // 0.25...4, tambahan pada lebar
+    var stretchY: Double = 1       // 0.25...4, tambahan pada tinggi
+    var angle: Double = 0          // derajat, searah jarum jam
+    var offsetX: Double = 0        // pecahan lebar bingkai; positif = ke kanan
+    var offsetY: Double = 0        // pecahan tinggi bingkai; positif = ke bawah
+
+    var isIdentity: Bool {
+        return abs(scale - 1.0) < 0.0005 && abs(stretchX - 1.0) < 0.0005
+            && abs(stretchY - 1.0) < 0.0005 && abs(angle) < 0.05
+            && abs(offsetX) < 0.0005 && abs(offsetY) < 0.0005
+    }
+}
+
 // MARK: - Kuas
 
 enum StrokeKind: String, Codable {
@@ -294,6 +326,8 @@ enum StepKind: String, Codable {
     case historyPaint  // pulihkan area yang dilukis ke keadaan beberapa langkah sebelumnya
     case warp          // geser, kembangkan, atau kempiskan bagian foto dengan kuas
     case redEye        // perbaiki mata merah di titik yang diketuk
+    case perspective   // sempitkan sisi foto (perspektif)
+    case scaleRotate   // skala, regang, putar, dan geser isi foto dalam bingkai yang sama
 }
 
 /// Satu langkah pada daftar operasi. Hanya satu muatan yang terisi sesuai `kind`.
@@ -320,6 +354,10 @@ struct EditStep: Codable, Equatable, Identifiable {
     var fill: RGBAColor? = nil
     /// Parameter retouch (langkah `clone`, `historyPaint`, `warp`, `redEye`).
     var retouch: RetouchSpec? = nil
+    /// Parameter perspektif (langkah `perspective`).
+    var perspective: PerspectiveParams? = nil
+    /// Parameter skala, regang, dan putar (langkah `scaleRotate`).
+    var scaleRotate: ScaleRotateParams? = nil
 }
 
 extension EditStep {
@@ -411,6 +449,20 @@ extension EditStep {
         return s
     }
 
+    /// Langkah perspektif.
+    static func changingPerspective(_ p: PerspectiveParams) -> EditStep {
+        var s = EditStep(kind: .perspective)
+        s.perspective = p
+        return s
+    }
+
+    /// Langkah skala, regang, putar, dan geser isi foto.
+    static func scalingAndRotating(_ p: ScaleRotateParams) -> EditStep {
+        var s = EditStep(kind: .scaleRotate)
+        s.scaleRotate = p
+        return s
+    }
+
     /// Langkah yang efeknya boleh dibatasi ke area terpilih.
     var isMaskable: Bool {
         switch kind {
@@ -425,7 +477,7 @@ extension EditStep {
     /// harus "diterapkan" lebih dulu.
     var isGeometric: Bool {
         switch kind {
-        case .crop, .rotate90, .rotateFree, .flip, .resize, .border:
+        case .crop, .rotate90, .rotateFree, .flip, .resize, .border, .perspective, .scaleRotate:
             return true
         default:
             return false

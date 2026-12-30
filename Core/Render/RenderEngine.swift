@@ -91,6 +91,14 @@ final class RenderEngine {
             if let p = step.retouch {
                 out = RetouchPipeline.fixRedEye(p, in: img, context: context)
             }
+        case .perspective:
+            if let p = step.perspective {
+                out = GeometryPipeline.perspective(p, img)
+            }
+        case .scaleRotate:
+            if let p = step.scaleRotate {
+                out = GeometryPipeline.scaleRotate(p, img)
+            }
         }
         // Seleksi: hasil langkah hanya dipakai di area putih mask; di luarnya tetap citra semula.
         if step.isMaskable, let sel = step.selection, sel.hasContent,

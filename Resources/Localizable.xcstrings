@@ -232,6 +232,17 @@
         }
       }
     },
+    "Atas-bawah": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up-down"
+          }
+        }
+      }
+    },
     "Atur ulang": {
       "extractionState": "manual",
       "localizations": {
@@ -426,6 +437,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "No projects yet"
+          }
+        }
+      }
+    },
+    "Berguna untuk meluruskan gedung atau bidang yang tampak miring.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Useful for straightening buildings or surfaces that look tilted."
           }
         }
       }
@@ -1442,6 +1464,17 @@
         }
       }
     },
+    "Horizontal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horizontal"
+          }
+        }
+      }
+    },
     "Hue": {
       "extractionState": "manual",
       "localizations": {
@@ -1471,6 +1504,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Invert"
+          }
+        }
+      }
+    },
+    "Isi foto diregangkan di dalam bingkai yang sama. Bagian kosong menjadi transparan.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The photo content is stretched inside the same frame. Empty areas become transparent."
           }
         }
       }
@@ -1977,6 +2021,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Left"
+          }
+        }
+      }
+    },
+    "Kiri-kanan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left-right"
           }
         }
       }
@@ -2674,6 +2729,17 @@
         }
       }
     },
+    "Perspektif": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perspective"
+          }
+        }
+      }
+    },
     "Pesta": {
       "extractionState": "manual",
       "localizations": {
@@ -2879,6 +2945,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cut out"
+          }
+        }
+      }
+    },
+    "Potong sudut kosong otomatis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-crop empty corners"
           }
         }
       }
@@ -3165,6 +3242,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Halftone"
+          }
+        }
+      }
+    },
+    "Regang": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stretch"
           }
         }
       }
@@ -3528,6 +3616,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Insert photo"
+          }
+        }
+      }
+    },
+    "Skala": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scale"
+          }
+        }
+      }
+    },
+    "Skala dan putar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scale and rotate"
           }
         }
       }
@@ -4254,6 +4364,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Undo"
+          }
+        }
+      }
+    },
+    "Vertikal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertical"
           }
         }
       }

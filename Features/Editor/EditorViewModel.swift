@@ -61,6 +61,9 @@ final class EditorViewModel: ObservableObject {
     private var history = HistoryStack(initial: EditState(), label: "Foto asli")
     private var base: CIImage?
     private var pending: EditStep?
+    /// Ukuran pratinjau terakhir yang dirender tanpa langkah sementara (slider). Dipakai untuk
+    /// menghitung ukuran hasil akhir, supaya pratinjau yang belum diterapkan tidak ikut terhitung.
+    private var committedPreviewSize: CGSize? = nil
     private var pendingObjects: [CanvasObject]?
     private var objectCommitWork: DispatchWorkItem?
     private var overlayVisible = false
@@ -652,14 +655,15 @@ final class EditorViewModel: ObservableObject {
 
     // MARK: Ukuran
 
-    /// Perkiraan ukuran hasil akhir (piksel) pada resolusi penuh.
+    /// Perkiraan ukuran hasil akhir (piksel) pada resolusi penuh, tanpa pratinjau sementara.
     var fullResolutionSize: CGSize {
-        guard let image = displayImage, let d = doc, let b = base else { return CGSize.zero }
+        guard let d = doc, let b = base else { return CGSize.zero }
+        guard let size = committedPreviewSize ?? displayImage?.size else { return CGSize.zero }
         let baseWidth = b.extent.width
         if baseWidth < 1 { return CGSize.zero }
         let factor = CGFloat(d.pixelWidth) / baseWidth
-        return CGSize(width: (image.size.width * factor).rounded(),
-                      height: (image.size.height * factor).rounded())
+        return CGSize(width: (size.width * factor).rounded(),
+                      height: (size.height * factor).rounded())
     }
 
     // MARK: Pratinjau sementara (slider)
@@ -701,6 +705,7 @@ final class EditorViewModel: ObservableObject {
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 if counter.current() != token { return }
+                if pend == nil { self.committedPreviewSize = image.size }
                 self.displayImage = image
             }
         }

@@ -799,7 +799,7 @@ final class RetouchTests: XCTestCase {
             StepKind.adjust, StepKind.effect, StepKind.distort, StepKind.crop, StepKind.rotate90,
             StepKind.rotateFree, StepKind.flip, StepKind.resize, StepKind.border, StepKind.paint,
             StepKind.bake, StepKind.cutout, StepKind.background, StepKind.clone, StepKind.historyPaint,
-            StepKind.warp, StepKind.redEye
+            StepKind.warp, StepKind.redEye, StepKind.perspective, StepKind.scaleRotate
         ]
         for kind in kinds {
             XCTAssertFalse(EditorViewModel.stepTitle(EditStep(kind: kind)).isEmpty, "\(kind)")
