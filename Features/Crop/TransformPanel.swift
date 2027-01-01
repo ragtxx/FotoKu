@@ -7,10 +7,11 @@ enum TransformMode {
     case perspective
     case stretch
     case scaleRotate
+    case frame
 }
 
 /// Panel "Ubah": putar bebas, ubah ukuran (lebar dan tinggi), perluas tepi, perspektif,
-/// regang, serta skala dan putar isi foto.
+/// regang, skala dan putar isi foto, serta bingkai polos dan sudut membulat.
 struct TransformPanel: View {
     @ObservedObject var vm: EditorViewModel
     let onClose: () -> Void
@@ -20,6 +21,7 @@ struct TransformPanel: View {
     @State private var border = BorderParams()
     @State private var perspective = PerspectiveParams()
     @State private var place = ScaleRotateParams()
+    @State private var frameStyle = FrameParams()
     @State private var borderLinked = true
     @State private var newWidth = 0
     @State private var newHeight = 0
@@ -55,6 +57,12 @@ struct TransformPanel: View {
                 vm.setPending(nil)
             } else {
                 vm.setPending(EditStep.scalingAndRotating(place))
+            }
+        case .frame:
+            if frameStyle.isIdentity {
+                vm.setPending(nil)
+            } else {
+                vm.setPending(EditStep.framing(frameStyle))
             }
         }
     }
@@ -117,6 +125,24 @@ struct TransformPanel: View {
             get: { return perspective.autoCrop },
             set: { v in
                 perspective.autoCrop = v
+                refreshPreview()
+            })
+    }
+
+    private func frameBinding(_ keyPath: WritableKeyPath<FrameParams, Double>) -> Binding<Double> {
+        return Binding<Double>(
+            get: { return frameStyle[keyPath: keyPath] },
+            set: { v in
+                frameStyle[keyPath: keyPath] = v
+                refreshPreview()
+            })
+    }
+
+    private var frameColorBinding: Binding<RGBAColor> {
+        return Binding<RGBAColor>(
+            get: { return frameStyle.color },
+            set: { v in
+                frameStyle.color = v
                 refreshPreview()
             })
     }
@@ -225,6 +251,12 @@ struct TransformPanel: View {
                 let label = mode == TransformMode.stretch ? L("Regang") : L("Skala dan putar")
                 vm.commit(EditStep.scalingAndRotating(place), label: label)
             }
+        case .frame:
+            if frameStyle.isIdentity {
+                vm.setPending(nil)
+            } else {
+                vm.commit(EditStep.framing(frameStyle), label: L("Bingkai polos"))
+            }
         }
         onClose()
     }
@@ -273,6 +305,10 @@ struct TransformPanel: View {
             ChipButton(title: L("Skala dan putar"), icon: "crop.rotate",
                        active: mode == TransformMode.scaleRotate) {
                 changeMode(TransformMode.scaleRotate)
+            }
+            ChipButton(title: L("Bingkai polos"), icon: "rectangle.inset.filled",
+                       active: mode == TransformMode.frame) {
+                changeMode(TransformMode.frame)
             }
         }
         .padding(.horizontal, 12)
@@ -406,6 +442,18 @@ struct TransformPanel: View {
         }
     }
 
+    private var frameContent: some View {
+        VStack(spacing: 8) {
+            SliderRow(title: L("Ketebalan"), value: frameBinding(\.thickness), range: 0.0...0.3)
+            SliderRow(title: L("Sudut membulat"), value: frameBinding(\.cornerRadius), range: 0.0...0.5)
+            ColorRow(title: L("Warna bingkai"), color: frameColorBinding, keepsAlpha: false)
+            Text(L("Sudut membulat membuat sudut foto transparan. Simpan sebagai PNG agar tetap transparan."))
+                .font(.caption)
+                .foregroundStyle(Color.secondary)
+                .padding(.horizontal, 16)
+        }
+    }
+
     @ViewBuilder
     private var content: some View {
         switch mode {
@@ -421,6 +469,8 @@ struct TransformPanel: View {
             stretchContent
         case .scaleRotate:
             scaleRotateContent
+        case .frame:
+            frameContent
         }
     }
 
@@ -435,6 +485,7 @@ struct TransformPanel: View {
                 border = BorderParams()
                 perspective = PerspectiveParams()
                 place = ScaleRotateParams()
+                frameStyle = FrameParams()
                 loadSize()
                 refreshPreview()
             }

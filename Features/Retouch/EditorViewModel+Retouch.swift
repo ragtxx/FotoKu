@@ -48,6 +48,10 @@ extension EditorViewModel {
         case .redEye: return L("Mata merah")
         case .perspective: return L("Perspektif")
         case .scaleRotate: return L("Skala dan putar")
+        case .curves: return L("Kurva")
+        case .rgbAdjust: return L("RGB")
+        case .toneColor: return L("Nada warna")
+        case .frame: return L("Bingkai polos")
         }
     }
 

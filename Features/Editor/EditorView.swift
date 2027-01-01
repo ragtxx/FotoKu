@@ -15,6 +15,7 @@ enum EditorTool: Equatable {
     case selection
     case cutout
     case retouch
+    case colorTools
 }
 
 /// Tombol alat pada bilah bawah.
@@ -88,7 +89,7 @@ struct EditorView: View {
     /// Zoom dan geser kanvas hanya saat alat tidak memakai sentuhan kanvas untuk hal lain.
     private var zoomAllowed: Bool {
         switch tool {
-        case .none, .adjust, .effects, .distort, .brush, .selection, .cutout, .retouch:
+        case .none, .adjust, .effects, .distort, .brush, .selection, .cutout, .retouch, .colorTools:
             return true
         default:
             return false
@@ -131,6 +132,9 @@ struct EditorView: View {
                 }
                 ToolButton(icon: "slider.horizontal.3", title: L("Warna")) {
                     tool = EditorTool.adjust
+                }
+                ToolButton(icon: "chart.line.uptrend.xyaxis", title: L("Kurva")) {
+                    tool = EditorTool.colorTools
                 }
                 ToolButton(icon: "arrow.up.left.and.arrow.down.right", title: L("Distorsi")) {
                     tool = EditorTool.distort
@@ -236,6 +240,10 @@ struct EditorView: View {
             })
         case .retouch:
             RetouchPanel(vm: vm, settings: $retouch) {
+                tool = EditorTool.none
+            }
+        case .colorTools:
+            ColorToolsPanel(vm: vm) {
                 tool = EditorTool.none
             }
         case .none:

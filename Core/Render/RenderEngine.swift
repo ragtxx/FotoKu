@@ -99,6 +99,22 @@ final class RenderEngine {
             if let p = step.scaleRotate {
                 out = GeometryPipeline.scaleRotate(p, img)
             }
+        case .curves:
+            if let p = step.curves {
+                out = ColorPipeline.curves(p, img)
+            }
+        case .rgbAdjust:
+            if let p = step.rgbAdjust {
+                out = ColorPipeline.rgbAdjust(p, img)
+            }
+        case .toneColor:
+            if let p = step.toneColor {
+                out = ColorPipeline.toneColor(p, img)
+            }
+        case .frame:
+            if let p = step.frame {
+                out = FramePipeline.apply(p, to: img)
+            }
         }
         // Seleksi: hasil langkah hanya dipakai di area putih mask; di luarnya tetap citra semula.
         if step.isMaskable, let sel = step.selection, sel.hasContent,

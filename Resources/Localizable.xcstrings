@@ -485,6 +485,17 @@
         }
       }
     },
+    "Bingkai polos": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solid frame"
+          }
+        }
+      }
+    },
     "Bintang": {
       "extractionState": "manual",
       "localizations": {
@@ -514,6 +525,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Round Star"
+          }
+        }
+      }
+    },
+    "Biru": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blue"
           }
         }
       }
@@ -1222,6 +1244,17 @@
         }
       }
     },
+    "Gelap": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Darker"
+          }
+        }
+      }
+    },
     "Gembung & Cubit": {
       "extractionState": "manual",
       "localizations": {
@@ -1251,6 +1284,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Move object"
+          }
+        }
+      }
+    },
+    "Grafik kurva nada": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tone curve graph"
           }
         }
       }
@@ -1453,6 +1497,17 @@
         }
       }
     },
+    "Hijau": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Green"
+          }
+        }
+      }
+    },
     "Hitam Putih": {
       "extractionState": "manual",
       "localizations": {
@@ -1603,6 +1658,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Beard"
+          }
+        }
+      }
+    },
+    "Jumlah midtone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Midtone amount"
+          }
+        }
+      }
+    },
+    "Jumlah sorotan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlight amount"
           }
         }
       }
@@ -1889,6 +1966,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sharpness"
+          }
+        }
+      }
+    },
+    "Ketebalan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thickness"
           }
         }
       }
@@ -2234,6 +2322,17 @@
         }
       }
     },
+    "Kurva": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curves"
+          }
+        }
+      }
+    },
     "Label": {
       "extractionState": "manual",
       "localizations": {
@@ -2340,6 +2439,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Paint to restore parts of the photo to the chosen state."
+          }
+        }
+      }
+    },
+    "Lurus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Straight"
           }
         }
       }
@@ -2465,6 +2575,17 @@
         }
       }
     },
+    "Merah": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red"
+          }
+        }
+      }
+    },
     "Miniatur": {
       "extractionState": "manual",
       "localizations": {
@@ -2516,6 +2637,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mosaic"
+          }
+        }
+      }
+    },
+    "Nada warna": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tone color"
           }
         }
       }
@@ -2604,6 +2736,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "PNG (lossless)"
+          }
+        }
+      }
+    },
+    "Pakai tombol bentuk kurva di bawahnya untuk mengubah kurva.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use the curve shape buttons below it to change the curve."
           }
         }
       }
@@ -3081,6 +3224,17 @@
         }
       }
     },
+    "Pudar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faded"
+          }
+        }
+      }
+    },
     "Pulihkan dari:": {
       "extractionState": "manual",
       "localizations": {
@@ -3187,6 +3341,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rotate object"
+          }
+        }
+      }
+    },
+    "RGB": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RGB"
           }
         }
       }
@@ -3664,6 +3829,17 @@
         }
       }
     },
+    "Sorotan = bagian terang foto. Midtone = bagian yang tidak terlalu terang dan tidak terlalu gelap.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlights = the bright parts of the photo. Midtones = the parts that are neither very bright nor very dark."
+          }
+        }
+      }
+    },
     "Spotlight": {
       "extractionState": "manual",
       "localizations": {
@@ -3737,6 +3913,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Photo Corners"
+          }
+        }
+      }
+    },
+    "Sudut membulat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rounded corners"
+          }
+        }
+      }
+    },
+    "Sudut membulat membuat sudut foto transparan. Simpan sebagai PNG agar tetap transparan.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rounded corners make the photo's corners transparent. Save as PNG to keep them transparent."
           }
         }
       }
@@ -3957,6 +4155,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recent"
+          }
+        }
+      }
+    },
+    "Terang": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brighter"
           }
         }
       }
@@ -4478,6 +4687,17 @@
         }
       }
     },
+    "Warna bingkai": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frame color"
+          }
+        }
+      }
+    },
     "Warna dijumlahkan dengan gambar di bawahnya, hasilnya lebih terang. Cocok untuk cahaya dan api.": {
       "extractionState": "manual",
       "localizations": {
@@ -4529,6 +4749,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Background color"
+          }
+        }
+      }
+    },
+    "Warna midtone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Midtone color"
+          }
+        }
+      }
+    },
+    "Warna sorotan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlight color"
           }
         }
       }

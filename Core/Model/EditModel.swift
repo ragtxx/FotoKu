@@ -125,6 +125,75 @@ struct ScaleRotateParams: Codable, Equatable {
     }
 }
 
+// MARK: - Warna lanjut
+
+/// Satu titik kontrol kurva nada. Kedua sumbu 0...1 (pada grafik, y makin besar makin ke atas).
+struct CurvePoint: Codable, Equatable {
+    var x: Double
+    var y: Double
+}
+
+/// Kurva nada: kurva utama (semua warna sekaligus) ditambah kurva per saluran merah, hijau, dan biru.
+/// Titik terurut menurut x. Semua titik pada garis y = x berarti tidak ada perubahan.
+struct CurvesParams: Codable, Equatable {
+    var master: [CurvePoint] = CurvesParams.straight
+    var red: [CurvePoint] = CurvesParams.straight
+    var green: [CurvePoint] = CurvesParams.straight
+    var blue: [CurvePoint] = CurvesParams.straight
+
+    /// Lima titik pada garis lurus: kurva awal tanpa perubahan.
+    static let straight: [CurvePoint] = [
+        CurvePoint(x: 0, y: 0), CurvePoint(x: 0.25, y: 0.25), CurvePoint(x: 0.5, y: 0.5),
+        CurvePoint(x: 0.75, y: 0.75), CurvePoint(x: 1, y: 1)
+    ]
+
+    static func isStraight(_ points: [CurvePoint]) -> Bool {
+        for p in points where abs(p.y - p.x) > 0.002 {
+            return false
+        }
+        return true
+    }
+
+    var isIdentity: Bool {
+        return CurvesParams.isStraight(master) && CurvesParams.isStraight(red)
+            && CurvesParams.isStraight(green) && CurvesParams.isStraight(blue)
+    }
+}
+
+/// Penyesuaian RGB: penguat (gain) tiap saluran warna. Positif menguatkan, negatif melemahkan.
+struct RGBAdjustParams: Codable, Equatable {
+    var red: Double = 0            // -1...1
+    var green: Double = 0          // -1...1
+    var blue: Double = 0           // -1...1
+
+    var isIdentity: Bool {
+        return abs(red) < 0.0005 && abs(green) < 0.0005 && abs(blue) < 0.0005
+    }
+}
+
+/// Warna untuk area terang (sorotan) dan area sedang (midtone). Jumlah 0 = tidak ada warna.
+struct ToneColorParams: Codable, Equatable {
+    var highlightColor: RGBAColor = RGBAColor(r: 1.0, g: 0.78, b: 0.4)
+    var highlightAmount: Double = 0    // 0...1
+    var midtoneColor: RGBAColor = RGBAColor(r: 0.3, g: 0.62, b: 0.95)
+    var midtoneAmount: Double = 0      // 0...1
+
+    var isIdentity: Bool {
+        return highlightAmount < 0.0005 && midtoneAmount < 0.0005
+    }
+}
+
+/// Bingkai polos di dalam foto (ukuran foto tetap) dan/atau sudut membulat (sudut menjadi transparan).
+struct FrameParams: Codable, Equatable {
+    var thickness: Double = 0.04       // pecahan sisi terpendek, 0...0.3
+    var cornerRadius: Double = 0       // pecahan sisi terpendek, 0...0.5
+    var color: RGBAColor = RGBAColor.white
+
+    var isIdentity: Bool {
+        return thickness < 0.0005 && cornerRadius < 0.0005
+    }
+}
+
 // MARK: - Kuas
 
 enum StrokeKind: String, Codable {
@@ -328,6 +397,10 @@ enum StepKind: String, Codable {
     case redEye        // perbaiki mata merah di titik yang diketuk
     case perspective   // sempitkan sisi foto (perspektif)
     case scaleRotate   // skala, regang, putar, dan geser isi foto dalam bingkai yang sama
+    case curves        // kurva nada (utama dan per saluran warna)
+    case rgbAdjust     // penguat merah, hijau, biru
+    case toneColor     // warna pada sorotan dan midtone
+    case frame         // bingkai polos di dalam foto dan sudut membulat
 }
 
 /// Satu langkah pada daftar operasi. Hanya satu muatan yang terisi sesuai `kind`.
@@ -358,6 +431,14 @@ struct EditStep: Codable, Equatable, Identifiable {
     var perspective: PerspectiveParams? = nil
     /// Parameter skala, regang, dan putar (langkah `scaleRotate`).
     var scaleRotate: ScaleRotateParams? = nil
+    /// Parameter kurva nada (langkah `curves`).
+    var curves: CurvesParams? = nil
+    /// Parameter penyesuaian RGB (langkah `rgbAdjust`).
+    var rgbAdjust: RGBAdjustParams? = nil
+    /// Parameter warna sorotan dan midtone (langkah `toneColor`).
+    var toneColor: ToneColorParams? = nil
+    /// Parameter bingkai polos dan sudut membulat (langkah `frame`).
+    var frame: FrameParams? = nil
 }
 
 extension EditStep {
@@ -463,10 +544,38 @@ extension EditStep {
         return s
     }
 
+    /// Langkah kurva nada.
+    static func applyingCurves(_ p: CurvesParams) -> EditStep {
+        var s = EditStep(kind: .curves)
+        s.curves = p
+        return s
+    }
+
+    /// Langkah penyesuaian RGB.
+    static func adjustingRGB(_ p: RGBAdjustParams) -> EditStep {
+        var s = EditStep(kind: .rgbAdjust)
+        s.rgbAdjust = p
+        return s
+    }
+
+    /// Langkah warna sorotan dan midtone.
+    static func toning(_ p: ToneColorParams) -> EditStep {
+        var s = EditStep(kind: .toneColor)
+        s.toneColor = p
+        return s
+    }
+
+    /// Langkah bingkai polos dan sudut membulat.
+    static func framing(_ p: FrameParams) -> EditStep {
+        var s = EditStep(kind: .frame)
+        s.frame = p
+        return s
+    }
+
     /// Langkah yang efeknya boleh dibatasi ke area terpilih.
     var isMaskable: Bool {
         switch kind {
-        case .adjust, .effect, .distort, .clone, .historyPaint, .warp, .redEye:
+        case .adjust, .effect, .distort, .clone, .historyPaint, .warp, .redEye, .curves, .rgbAdjust, .toneColor:
             return true
         default:
             return false
