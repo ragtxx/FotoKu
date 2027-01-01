@@ -162,13 +162,17 @@ enum ColorPipeline {
     /// Kecerahan tiap piksel (0...1, skala sRGB supaya sesuai penglihatan) sebagai citra abu-abu buram penuh.
     static func luminanceMap(of img: CIImage) -> CIImage {
         let weights = CIVector(x: 0.2126, y: 0.7152, z: 0.0722, w: 0)
-        return img.fk("CILinearToSRGBToneCurve").fk("CIColorMatrix", [
+        let map = img.fk("CILinearToSRGBToneCurve").fk("CIColorMatrix", [
             "inputRVector": weights,
             "inputGVector": weights,
             "inputBVector": weights,
             "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 0),
             "inputBiasVector": CIVector(x: 0, y: 0, z: 0, w: 1)
         ])
+        // Penambahan alfa membuat hasilnya tak berbatas; dibatasi ke ukuran foto.
+        let e = img.extent
+        if e.isInfinite || e.isEmpty { return map }
+        return map.cropped(to: e)
     }
 
     /// Hasil = clamp(scale x kecerahan + bias, 0, 1) pada citra abu-abu buram penuh.
