@@ -51,6 +51,7 @@ struct EditorView: View {
     @State private var tool: EditorTool = EditorTool.none
     @State private var showHistory = false
     @State private var showExport = false
+    @State private var showPhotoInfo = false
     @State private var selectedObjectID: UUID? = nil
     @State private var brush = BrushSettings()
     @State private var selectionBrush = EditorView.makeSelectionBrush()
@@ -178,6 +179,9 @@ struct EditorView: View {
                 }
                 ToolButton(icon: "arrow.counterclockwise", title: L("Reset")) {
                     vm.resetAll()
+                }
+                ToolButton(icon: "info.circle", title: L("Data foto")) {
+                    showPhotoInfo = true
                 }
             }
             .padding(.horizontal, 8)
@@ -464,6 +468,9 @@ struct EditorView: View {
         }
         .sheet(isPresented: $showExport) {
             ExportSheet(vm: vm)
+        }
+        .sheet(isPresented: $showPhotoInfo) {
+            PhotoInfoSheet(vm: vm)
         }
     }
 }

@@ -56,14 +56,10 @@ enum ImageLoader {
 
     static func gpsCoordinate(source: CGImageSource) -> (Double, Double)? {
         guard let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
-              let gps = props[kCGImagePropertyGPSDictionary] as? [CFString: Any],
-              let lat = (gps[kCGImagePropertyGPSLatitude] as? NSNumber)?.doubleValue,
-              let lon = (gps[kCGImagePropertyGPSLongitude] as? NSNumber)?.doubleValue else {
+              let point = PhotoMetadata.location(from: props) else {
             return nil
         }
-        let latRef = (gps[kCGImagePropertyGPSLatitudeRef] as? String) ?? "N"
-        let lonRef = (gps[kCGImagePropertyGPSLongitudeRef] as? String) ?? "E"
-        return (latRef == "S" ? -lat : lat, lonRef == "W" ? -lon : lon)
+        return (point.latitude, point.longitude)
     }
 
     /// Ekstensi berkas yang cocok dengan jenis data gambar (jpg, heic, png, ...).

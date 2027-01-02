@@ -595,6 +595,17 @@
         }
       }
     },
+    "Buka di Peta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in Maps"
+          }
+        }
+      }
+    },
     "Bulan Sabit": {
       "extractionState": "manual",
       "localizations": {
@@ -826,6 +837,28 @@
         }
       }
     },
+    "Data foto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo info"
+          }
+        }
+      }
+    },
+    "Data foto tidak bisa dibaca.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The photo info could not be read."
+          }
+        }
+      }
+    },
     "Daun": {
       "extractionState": "manual",
       "localizations": {
@@ -855,6 +888,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Made with FotoKu"
+          }
+        }
+      }
+    },
+    "Dimensi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimensions"
           }
         }
       }
@@ -1079,6 +1123,28 @@
         }
       }
     },
+    "Foto ini tidak memiliki data EXIF.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This photo has no EXIF data."
+          }
+        }
+      }
+    },
+    "Foto ini tidak memiliki data lokasi.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This photo has no location data."
+          }
+        }
+      }
+    },
     "Foto kedua atau potongan dari album Cutouts disisipkan sebagai objek. Geser, cubit, dan putar di kanvas; pilih mode campur setelah disisipkan.": {
       "extractionState": "manual",
       "localizations": {
@@ -1141,6 +1207,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Could not export the image."
+          }
+        }
+      }
+    },
+    "Gagal menghapus lokasi dari foto ini.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not remove the location from this photo."
           }
         }
       }
@@ -1376,6 +1453,17 @@
         }
       }
     },
+    "Hapus geotag": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove geotag"
+          }
+        }
+      }
+    },
     "Hapus latar": {
       "extractionState": "manual",
       "localizations": {
@@ -1383,6 +1471,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remove background"
+          }
+        }
+      }
+    },
+    "Hapus lokasi dari foto ini?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the location from this photo?"
           }
         }
       }
@@ -1438,6 +1537,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erase part of selection"
+          }
+        }
+      }
+    },
+    "Hasil ekspor dari FotoKu tidak membawa data lokasi atau EXIF.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos exported from FotoKu do not carry location or EXIF data."
           }
         }
       }
@@ -1658,6 +1768,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Beard"
+          }
+        }
+      }
+    },
+    "Jenis berkas": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File type"
           }
         }
       }
@@ -1992,6 +2113,17 @@
         }
       }
     },
+    "Ketinggian": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altitude"
+          }
+        }
+      }
+    },
     "Ketuk atau seret untuk membesarkan bagian foto.": {
       "extractionState": "manual",
       "localizations": {
@@ -2164,6 +2296,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Contrast"
+          }
+        }
+      }
+    },
+    "Koordinat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coordinates"
+          }
+        }
+      }
+    },
+    "Koordinat disalin.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coordinates copied."
           }
         }
       }
@@ -2377,6 +2531,17 @@
         }
       }
     },
+    "Lensa": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lens"
+          }
+        }
+      }
+    },
     "Lingkar": {
       "extractionState": "manual",
       "localizations": {
@@ -2406,6 +2571,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Color Circle"
+          }
+        }
+      }
+    },
+    "Lokasi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location"
+          }
+        }
+      }
+    },
+    "Lokasi dihapus dari salinan foto di proyek ini. Foto asli di galeri Anda tidak berubah. Ini tidak bisa diurungkan.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The location is removed from the copy of the photo in this project. The original in your photo library is not changed. This cannot be undone."
+          }
+        }
+      }
+    },
+    "Lokasi foto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo location"
+          }
+        }
+      }
+    },
+    "Lokasi sudah dihapus dari foto ini.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The location was removed from this photo."
           }
         }
       }
@@ -2901,6 +3110,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Heat Map"
+          }
+        }
+      }
+    },
+    "Peta lokasi foto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo location map"
+          }
+        }
+      }
+    },
+    "Peta memerlukan koneksi internet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The map needs an internet connection."
           }
         }
       }
@@ -3462,6 +3693,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "This history state can't be used because the photo was cropped, rotated, or mirrored afterwards."
+          }
+        }
+      }
+    },
+    "Salin koordinat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy coordinates"
           }
         }
       }
@@ -4071,6 +4313,17 @@
         }
       }
     },
+    "Tanggal foto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date taken"
+          }
+        }
+      }
+    },
     "Tarik Mendatar": {
       "extractionState": "manual",
       "localizations": {
@@ -4529,6 +4782,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Size"
+          }
+        }
+      }
+    },
+    "Ukuran berkas": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File size"
           }
         }
       }

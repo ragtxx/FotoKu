@@ -747,6 +747,15 @@ final class EditorViewModel: ObservableObject {
         scheduleSave()
     }
 
+    /// Menghapus lokasi yang tercatat di proyek (dipanggil setelah geotag dihapus dari foto asli).
+    func clearRecordedLocation() {
+        guard var d = doc else { return }
+        d.latitude = nil
+        d.longitude = nil
+        doc = d
+        saveNow()
+    }
+
     // MARK: Ekspor
 
     func export(format: ExportFormat, watermark: Bool, completion: @escaping (Result<URL, Error>) -> Void) {
